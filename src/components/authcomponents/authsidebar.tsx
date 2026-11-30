@@ -60,7 +60,7 @@ const Authsidebar = () => {
               <ShieldCheck size={14} />
             </div>
             <div>
-              <p className="font-semibold text-stone-200">IRD-Verified Tax & Billing</p>
+              {/* <p className="font-semibold text-stone-200">IRD-Verified Tax & Billing</p> */}
               <p className="text-stone-400 text-[11px] mt-0.5">
                 Real-time 13% VAT, TDS calculation, and statutory report formatting.
               </p>

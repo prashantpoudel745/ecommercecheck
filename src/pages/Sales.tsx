@@ -204,7 +204,7 @@ export default function Sales() {
         <div className="text-center max-w-3xl mx-auto space-y-3.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-2xs">
             <ShieldCheck size={14} className="text-emerald-600" />
-            <span>NEPAL IRD VERIFIED & CLOUD-NATIVE ERP</span>
+            {/* <span>NEPAL IRD VERIFIED & CLOUD-NATIVE ERP</span> */}
           </div>
 
           <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900">
