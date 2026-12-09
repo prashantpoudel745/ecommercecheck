@@ -14,12 +14,6 @@ import { InventoryStatusData,InventoryStatusChartProps,ChartPayload,BarClickStat
 
 const API_BASE = import.meta.env.VITE_API_URL||"";
 
-
-// ---------------------------------------------------------------------------
-// Design tokens — shared semantics with the financial overview: a calm,
-// muted status system rather than saturated stock-light red/amber/green.
-// ---------------------------------------------------------------------------
-
 const COLOR = {
   high: "#0F766E", // teal-700
   medium: "#B45309", // amber-700

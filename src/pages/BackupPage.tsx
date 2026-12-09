@@ -45,18 +45,18 @@ export default function BackupPage() {
             <span className="text-3xl">💾</span>
             <h1 className="text-2xl font-bold text-white">Backup & Restore</h1>
             <span className="bg-amber-500/20 text-amber-400 text-xs font-semibold px-3 py-1 rounded-full border border-amber-500/30">
-              IRD Recommended
+              Audit Recommended
             </span>
           </div>
           <p className="text-slate-400 text-sm mt-1">
-            Keep regular backups of all financial data. IRD inspectors may request historical records during tax audits.
+            Keep regular backups of all financial data. Tax inspectors may request historical records during financial audits.
           </p>
         </div>
 
-        {/* IRD Compliance Note */}
+        {/* Compliance Note */}
         <div className="bg-amber-900/20 border border-amber-500/30 rounded-2xl p-4 mb-3 text-sm text-amber-300">
-          <p className="font-semibold mb-1">📋 IRD Requirement</p>
-          <p>Nepal's Computerized Billing System Directives require all registered billing systems to maintain tamper-proof records for a minimum of 7 years. Export this backup periodically and store it in a secure, off-site location.</p>
+          <p className="font-semibold mb-1">📋 Audit Retention Requirement</p>
+          <p>Electronic billing and financial compliance standards require registered systems to maintain tamper-proof records for at least 7 years. Export this backup periodically and store it in a secure, off-site location.</p>
         </div>
 
         {/* Stats */}

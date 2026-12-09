@@ -26,7 +26,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     setPageSeo({
-      title: "Start 10-Day Free Trial | Bebasthapan ERP Nepal",
+      title: "Start 10-Day Free Trial | Bebasthapan ERP",
       description: "Create your free Bebasthapan ERP account. Get access to accounting, inventory, sales, CRM, and attendance tools with a 10-day trial.",
       canonicalPath: "/signup",
     });
@@ -178,7 +178,7 @@ export default function SignupPage() {
               Create your ERP account
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-stone-600 mb-6">
-              Start managing your Nepal business operations in minutes with institutional tools.
+              Start managing your global business operations in minutes with institutional tools.
             </p>
 
             {/* Feedback Messages */}
@@ -219,7 +219,7 @@ export default function SignupPage() {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     className="w-full rounded-lg border border-stone-300 px-3.5 py-2 text-stone-900 text-sm shadow-2xs focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900 bg-white"
-                    placeholder="Acme Nepal Pvt Ltd"
+                    placeholder="Acme Corp"
                     required
                   />
                 </div>

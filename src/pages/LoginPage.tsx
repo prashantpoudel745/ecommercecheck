@@ -19,7 +19,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     setPageSeo({
-      title: "Login | Bebasthapan ERP System Nepal",
+      title: "Login | Bebasthapan ERP",
       description:
         "Sign in to your Bebasthapan ERP account to access accounting, inventory, sales, CRM, and business intelligence dashboards.",
       canonicalPath: "/login",

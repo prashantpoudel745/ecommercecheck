@@ -42,7 +42,7 @@ export default function AccountingOverview() {
             </h1>
             <span className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-indigo-200">
               <ShieldCheck size={13} className="text-indigo-600" />
-              IRD Nepal Compliant
+              Tax & Audit Compliant
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">

@@ -301,7 +301,7 @@ export default function FinancialReports() {
         <Card className="border-none shadow-lg bg-slate-950 text-white">
           <CardContent className="p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Nepal VAT Position</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-slate-400">VAT Position</p>
               <h3 className="text-2xl font-black">
                 {isPositive(data.netVatPayable) ? "VAT Payable" : isPositive(data.netVatRefundable) ? "VAT Refundable/Credit" : "No Net VAT"}
               </h3>
@@ -498,7 +498,7 @@ export default function FinancialReports() {
 
         <Card className="border-none shadow-md">
           <CardHeader>
-            <CardTitle>Nepal Context</CardTitle>
+            <CardTitle>Tax & Compliance Context</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-slate-600">
             {(data.nepalContext || []).map((line: string) => <p key={line}>{line}</p>)}

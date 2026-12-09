@@ -33,7 +33,7 @@ const Authsidebar = () => {
 
           <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
             <ShieldCheck size={12} className="text-amber-400" />
-            Nepal Business Suite
+             Business Suite
           </span>
         </div>
 
@@ -45,11 +45,11 @@ const Authsidebar = () => {
           </div>
 
           <h2 className="font-serif text-3xl xl:text-4xl font-normal leading-tight text-stone-100">
-            Complete business management for Nepal enterprises.
+            Complete business management for modern enterprises.
           </h2>
 
           <p className="mt-3 text-xs xl:text-sm leading-relaxed text-stone-400">
-            Unifying accounting, IRD tax ledgers, multi-branch inventory control, customer dues, and employee attendance in one secure platform.
+            Unifying accounting, tax & VAT ledgers, multi-branch inventory control, customer dues, and employee attendance in one secure platform.
           </p>
         </div>
 
@@ -97,7 +97,7 @@ const Authsidebar = () => {
       <div className="relative z-10 mt-8 space-y-6 pt-6 border-t border-stone-800/80">
         <div className="rounded-xl bg-stone-900/90 border border-stone-800 p-4 shadow-2xs">
           <p className="font-serif text-xs xl:text-sm leading-relaxed text-stone-200 italic">
-            &ldquo;Bebasthapan brings financial clarity and operational discipline to our multi-branch network across Nepal.&rdquo;
+            &ldquo;Bebasthapan brings financial clarity and operational discipline to our multi-branch network worldwide.&rdquo;
           </p>
           <div className="mt-2.5 flex items-center justify-between text-[11px] text-stone-400">
             <span className="font-medium text-stone-300">Operations Director, TradeField</span>
@@ -110,7 +110,7 @@ const Authsidebar = () => {
         <div className="flex items-center justify-between text-[11px] text-stone-500">
           <p>© {new Date().getFullYear()} Bebasthapan ERP Pvt. Ltd.</p>
           <p className="flex items-center gap-1 text-stone-400">
-            <Lock size={12} className="text-amber-400" /> ISO 27001 Security
+            {/* <Lock size={12} className="text-amber-400" /> ISO 27001 Security */}
           </p>
         </div>
       </div>

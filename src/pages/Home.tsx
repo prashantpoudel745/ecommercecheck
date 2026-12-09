@@ -33,9 +33,9 @@ export default function Home() {
 
   useEffect(() => {
     setPageSeo({
-      title: "Bebasthapan ERP system for Nepal businesses | Enterprise Suite",
+      title: "Bebasthapan ERP | Enterprise Business Suite",
       description:
-        "Bebasthapan ERP replaces disconnected accounting software, inventory tools, sales trackers, and customer spreadsheets with one structured business management platform for Nepal businesses.",
+        "Bebasthapan ERP replaces disconnected accounting software, inventory tools, sales trackers, and customer spreadsheets with one structured business management platform for modern teams worldwide.",
       canonicalPath: "/",
     });
   }, []);
@@ -119,7 +119,7 @@ export default function Home() {
               <a href="#modules" onClick={() => setMobileMenuOpen(false)}>Modules & Solutions</a>
               <a href="#accounting" onClick={() => setMobileMenuOpen(false)}>Finance & Accounting</a>
               <a href="#inventory" onClick={() => setMobileMenuOpen(false)}>Inventory & Operations</a>
-              <a href="#compliance" onClick={() => setMobileMenuOpen(false)}>Nepal Compliance</a>
+              <a href="#compliance" onClick={() => setMobileMenuOpen(false)}>Tax & Compliance</a>
               <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Enterprise Pricing</a>
             </nav>
             <div className="pt-3 border-t border-stone-100 flex flex-col gap-2">
@@ -157,12 +157,12 @@ export default function Home() {
 
               {/* Classical Headline */}
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-normal tracking-tight text-stone-950 leading-[1.12]">
-                Bebasthapan ERP system for Nepal businesses.
+                Bebasthapan ERP system for modern businesses.
               </h1>
 
               {/* Sub-headline paragraph */}
               <p className="text-stone-600 text-base lg:text-[17px] leading-relaxed max-w-2xl">
-                Bebasthapan ERP replaces disconnected accounting software, inventory tools, sales trackers, and customer spreadsheets with one structured business management platform for Nepal businesses. Manage financial reports, stock control, sales, purchase, customer dues, supplier payments, attendance, and AI-powered business insights from one system.
+                Bebasthapan ERP replaces disconnected accounting software, inventory tools, sales trackers, and customer spreadsheets with one structured business management platform for growing teams worldwide. Manage financial reports, stock control, sales, purchase, customer dues, supplier payments, attendance, and AI-powered business insights from one system.
               </p>
 
               {/* Buttons and Trust Pill */}
@@ -185,7 +185,7 @@ export default function Home() {
 
                 <div className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200/90 bg-amber-50/80 px-3.5 py-2 text-xs font-semibold text-amber-900">
                   <ShieldCheck size={14} className="text-amber-700" />
-                  <span>ERP for Nepal</span>
+                  <span>Global Cloud ERP</span>
                 </div>
               </div>
 
@@ -488,7 +488,7 @@ export default function Home() {
             {/* Left Narrative */}
             <div className="lg:col-span-7 space-y-5">
               <span className="inline-flex items-center rounded-full border border-stone-200 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-stone-600 shadow-2xs">
-                ERP SYSTEM FOR NEPAL BUSINESSES
+                GLOBAL ENTERPRISE ERP PLATFORM
               </span>
 
               <h2 className="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-stone-950">
@@ -496,7 +496,7 @@ export default function Home() {
               </h2>
 
               <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
-                Many businesses in Nepal manage distribution, accounting, inventory, sales, clients, invoices, and team attendance in separate systems. That creates duplicate work, unclear reports, and slow decisions.
+                Many growing businesses manage distribution, accounting, inventory, sales, clients, invoices, and team attendance in separate systems. That creates duplicate work, unclear reports, and slow decisions.
               </p>
 
               <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
@@ -515,7 +515,7 @@ export default function Home() {
                 </div>
                 <div className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-stone-800">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Branch-wise inventory tracking across Kathmandu & regions</span>
+                  <span>Branch-wise inventory tracking across warehouses & regions</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-stone-800">
                   <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
@@ -537,7 +537,7 @@ export default function Home() {
                 </h3>
 
                 <p className="text-xs text-stone-600 mt-2 leading-relaxed">
-                  The product is currently available for beta testing with a 10-day free trial, including access to the core ERP features so Nepal businesses can evaluate the system before committing.
+                  The product is currently available for beta testing with a 10-day free trial, including access to the core ERP features so businesses worldwide can evaluate the system before committing.
                 </p>
 
                 <form onSubmit={handleEvaluationSubmit} className="mt-5 space-y-4">
@@ -549,7 +549,7 @@ export default function Home() {
                       type="email"
                       value={evalEmail}
                       onChange={(e) => setEvalEmail(e.target.value)}
-                      placeholder="executive@yourcompany.com.np"
+                      placeholder="executive@yourcompany.com"
                       className="mt-1 block w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 shadow-2xs focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900 bg-white"
                       required
                     />
@@ -676,7 +676,7 @@ export default function Home() {
               </div>
               <div>
                 <p className="text-sm sm:text-base font-bold text-stone-900">
-                  Ready to standardize operations across Nepal?
+                  Ready to standardize your global operations?
                 </p>
                 <p className="text-xs text-stone-500 mt-0.5">
                   Join leading distribution networks, commercial retailers, and multi-branch teams on Bebasthapan ERP.
@@ -720,7 +720,7 @@ export default function Home() {
               </div>
 
               <p className="text-xs text-stone-500 leading-relaxed max-w-sm">
-                Institutional-grade enterprise resource planning tailored for regulatory precision, multi-branch treasury, supply chain agility, and high-frequency trade across Nepal and South Asia.
+                Institutional-grade enterprise resource planning tailored for regulatory precision, multi-branch treasury, supply chain agility, and high-frequency trade worldwide.
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -757,7 +757,7 @@ export default function Home() {
                 COMPLIANCE & LEGAL
               </p>
               <ul className="space-y-1.5 text-xs text-stone-600">
-                <li><a href="#" className="hover:text-stone-900 transition-colors">Inland Revenue (Nepal)</a></li>
+                <li><a href="#" className="hover:text-stone-900 transition-colors">Tax & VAT Compliance</a></li>
                 <li><a href="#" className="hover:text-stone-900 transition-colors">Customs & EXIM Billing</a></li>
                 <li><a href="#" className="hover:text-stone-900 transition-colors">Statutory Audit Logs</a></li>
                 <li><a href="#" className="hover:text-stone-900 transition-colors">Data Residency Policies</a></li>
@@ -767,11 +767,11 @@ export default function Home() {
             {/* Column 4: Kathmandu HQ */}
             <div className="md:col-span-3 sm:col-span-4 space-y-2.5">
               <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                KATHMANDU HQ
+                GLOBAL SUPPORT
               </p>
               <div className="text-xs text-stone-600 space-y-1 leading-relaxed">
-                <p>Trade Tower, Thapathali</p>
-                <p>Kathmandu, Bagmati, Nepal</p>
+                <p>Cloud ERP Operations</p>
+                <p>Worldwide Multi-Currency Support</p>
                 <p className="pt-1 text-stone-900 font-medium">Direct: +977 1 4200000</p>
                 <p className="text-stone-500">Sales: enterprise@bebasthapan.com</p>
               </div>

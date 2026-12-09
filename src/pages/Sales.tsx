@@ -42,12 +42,12 @@ const ERP_MODULES = [
 // Frequently Asked Questions
 const FAQS = [
   {
-    q: "Is Bebasthapan certified for Nepal IRD computerized billing?",
-    a: "Yes. Bebasthapan is fully compliant with the Inland Revenue Department (IRD) Nepal regulations for sequential computerized billing, Annex 8/13 tax registers, and Centralized Billing Monitoring System (CBMS) API synchronization.",
+    q: "Is Bebasthapan compliant with electronic tax billing standards?",
+    a: "Yes. Bebasthapan supports sequential computerized billing, structured tax registers, and automated audit trails for compliant financial operations.",
   },
   {
     q: "Can we import our existing customer, supplier, and inventory data from Excel or Tally?",
-    a: "Yes. Bebasthapan includes built-in bulk CSV/Excel importers for Chart of Accounts, stock items, customer ledgers, and opening balances. Our Kathmandu onboarding team also assists with end-to-end data migration.",
+    a: "Yes. Bebasthapan includes built-in bulk CSV/Excel importers for Chart of Accounts, stock items, customer ledgers, and opening balances. Our onboarding team also assists with end-to-end data migration.",
   },
   {
     q: "Do you support multi-branch operations and remote access?",
@@ -55,7 +55,7 @@ const FAQS = [
   },
   {
     q: "Do you provide on-site setup and employee training?",
-    a: "Yes. Enterprise plans include hands-on training for your accountants, cashiers, and store managers either at your Kathmandu/provincial office or via guided remote sessions.",
+    a: "Yes. Enterprise plans include hands-on training for your accountants, cashiers, and store managers via guided remote or dedicated onboarding sessions.",
   },
 ];
 
@@ -85,9 +85,9 @@ export default function Sales() {
 
   useEffect(() => {
     setPageSeo({
-      title: "Contact Sales & Enterprise Demo | Bebasthapan ERP Nepal",
+      title: "Contact Sales & Enterprise Demo | Bebasthapan ERP",
       description:
-        "Contact Bebasthapan for enterprise business ERP software covering Nepal IRD accounting, inventory, sales, purchasing, HR, and business insights.",
+        "Contact Bebasthapan for enterprise business ERP software covering accounting, inventory, sales, purchasing, HR, and business insights.",
       canonicalPath: "/contact-sales",
     });
   }, []);
@@ -228,7 +228,7 @@ export default function Sales() {
                 Annex 8 & 13 Ready
               </p>
               <h3 className="text-sm font-bold text-slate-900 mt-0.5">
-                Nepal IRD Certified Billing
+                Tax-Compliant Electronic Billing
               </h3>
               <p className="text-xs text-slate-500 mt-1">
                 Sequential bill numbering, real-time CBMS API sync, and audit logs.
@@ -332,10 +332,10 @@ export default function Sales() {
                   </div>
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      Corporate Headquarters
+                      Global Operations
                     </p>
                     <p className="text-xs font-bold text-slate-900">
-                      Kathmandu, Bagmati Province, Nepal
+                      Cloud-Native Multi-Region Platform
                     </p>
                   </div>
                 </div>
@@ -350,7 +350,7 @@ export default function Sales() {
                       Business Hours
                     </p>
                     <p className="text-xs font-bold text-slate-900">
-                      Sunday – Friday: 9:00 AM – 6:00 PM NPT
+                      24/7 Global Support &amp; Onboarding
                     </p>
                   </div>
                 </div>
@@ -365,7 +365,7 @@ export default function Sales() {
               <ul className="space-y-2.5 text-xs text-slate-600">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
-                  <span>Customized Chart of Accounts matching Nepali accounting practices</span>
+                  <span>Customized Chart of Accounts matching international accounting practices</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
@@ -389,7 +389,7 @@ export default function Sales() {
                 <span>Financial Data Sovereignty</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                All transaction vouchers and tax registers are recorded with tamper-evident audit logs and role-isolated security controls compliant with Nepal fiscal audit standards.
+                All transaction vouchers and tax registers are recorded with tamper-evident audit logs and role-isolated security controls aligned with international audit standards.
               </p>
             </div>
           </div>
@@ -645,7 +645,7 @@ export default function Sales() {
         <div className="max-w-4xl mx-auto space-y-4 pt-4 border-t border-slate-200/80">
           <div className="text-center space-y-1">
             <h2 className="text-base sm:text-lg font-bold text-slate-900">
-              Frequently Asked Questions for Nepali Enterprises
+              Frequently Asked Questions for Growing Enterprises
             </h2>
             <p className="text-xs text-slate-500">
               Key considerations regarding compliance, migration, and implementation.
@@ -691,7 +691,7 @@ export default function Sales() {
           <div className="flex items-center gap-2">
             <span className="font-semibold text-slate-800">Bebasthapan ERP</span>
             <span>•</span>
-            <span>Nepal IRD Annex 8/13 Approved Electronic Billing</span>
+            <span>Audit-Ready Electronic Billing &amp; Multi-Currency ERP</span>
           </div>
           <div>
             © {new Date().getFullYear()} Bebasthapan Technologies Pvt. Ltd. All rights reserved.

@@ -410,10 +410,10 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* 5: Nepal VAT Liability */}
+        {/* 5: VAT Liability */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <p className="text-xs font-semibold text-slate-500 truncate">
-            Nepal VAT Liability
+            VAT Liability
           </p>
           <p className="text-[10px] text-slate-400 -mt-0.5">
             (Output vs Input VAT)
