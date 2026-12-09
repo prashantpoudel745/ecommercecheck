@@ -10,6 +10,7 @@ import { PublicRoute } from "./functions/FunctionalComponent/PublicRoute";
 import { GlobalDataStoreProvider } from "./store/GlobalDataStore";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedKeepAliveRouter } from "./components/layout/ProtectedKeepAliveRouter";
+import { useEffect } from "react";
 import Home from "./pages/Home";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
