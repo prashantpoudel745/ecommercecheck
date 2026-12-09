@@ -304,13 +304,13 @@ export default function CreatePurchaseOrderPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label className="text-sm font-medium text-slate-700">Supplier Name *</label>
-                  <button
+                  {/* <button
                     type="button"
                     onClick={() => setShowNewSupplierForm((v) => !v)}
                     className="text-xs font-medium text-emerald-600 hover:text-emerald-700"
                   >
                     {showNewSupplierForm ? "Cancel" : "+ New Supplier"}
-                  </button>
+                  </button> */}
                 </div>
                 <select
                   required
