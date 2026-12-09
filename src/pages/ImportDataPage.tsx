@@ -43,6 +43,15 @@ const MODULES = [
     templateFileName: "expenses_template.csv",
   },
   {
+    id: "customers",
+    title: "Import Customers (Clients)",
+    description: "Upload client directory with contact details, PAN/VAT, and opening balances.",
+    uploadUrl: "/customer/bulk-upload",
+    templateHeaders: "name,companyName,email,phone,vatNo,status,value,totalPaid,notes",
+    templateSample: "Sita Sharma,Himalayan Traders,sita@himalayantraders.com,9841000000,123456789,due,50000,20000,Wholesale client",
+    templateFileName: "customers_template.csv",
+  },
+  {
     id: "accounting",
     title: "Import Accounting Vouchers",
     description: "Upload manual journal entries, receipts, or payments.",
@@ -55,7 +64,12 @@ const MODULES = [
 
 interface ImportReport {
   moduleTitle: string;
+  totalRows: number;
   successCount: number;
+  createdCount: number;
+  updatedCount: number;
+  duplicateCount: number;
+  durationMs?: number;
   failed: Array<{ row?: number; importReference?: string; error: string }>;
 }
 
@@ -105,12 +119,22 @@ export default function ImportDataPage() {
       });
 
       const results = res.data?.results;
-      const successCount = results?.success?.length ?? 0;
+      const summary = res.data?.summary;
+      const createdCount = summary?.createdCount ?? results?.created?.length ?? results?.success?.length ?? 0;
+      const updatedCount = summary?.updatedCount ?? results?.updated?.length ?? 0;
+      const successCount = results?.success?.length ?? (createdCount + updatedCount);
       const failed = results?.failed ?? [];
+      const totalRows = summary?.totalRows ?? (successCount + failed.length);
+      const duplicateCount = summary?.duplicateCount ?? 0;
 
       setLastReport({
         moduleTitle: selectedModule.title,
+        totalRows,
         successCount,
+        createdCount,
+        updatedCount,
+        duplicateCount,
+        durationMs: summary?.durationMs,
         failed,
       });
 
@@ -223,10 +247,22 @@ export default function ImportDataPage() {
               )}
               {lastReport.moduleTitle} — Import Summary
             </h3>
-            <span className="text-sm text-slate-600">
-              Succeeded: <strong className="text-emerald-600">{lastReport.successCount}</strong>{" "}
-              | Failed: <strong className={lastReport.failed.length > 0 ? "text-rose-600" : "text-slate-600"}>{lastReport.failed.length}</strong>
-            </span>
+            <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600">
+              <span>Total: <strong className="text-slate-900">{lastReport.totalRows}</strong></span>
+              <span>Created: <strong className="text-emerald-600">{lastReport.createdCount}</strong></span>
+              {lastReport.updatedCount > 0 && (
+                <span>Updated: <strong className="text-indigo-600">{lastReport.updatedCount}</strong></span>
+              )}
+              {lastReport.duplicateCount > 0 && (
+                <span>Duplicates Merged: <strong className="text-amber-600">{lastReport.duplicateCount}</strong></span>
+              )}
+              <span>
+                Failed: <strong className={lastReport.failed.length > 0 ? "text-rose-600" : "text-slate-600"}>{lastReport.failed.length}</strong>
+              </span>
+              {lastReport.durationMs !== undefined && (
+                <span className="text-xs text-slate-400">({(lastReport.durationMs / 1000).toFixed(2)}s)</span>
+              )}
+            </div>
           </div>
 
           {lastReport.failed.length > 0 && (

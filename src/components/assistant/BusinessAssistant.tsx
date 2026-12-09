@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bot,
   Loader2,
@@ -149,15 +149,43 @@ export function BusinessAssistant() {
   const buyAiModule = async () => {
     setPurchasing(true);
     try {
+      const returnTo = `${window.location.pathname}${window.location.search}`;
+      try {
+        localStorage.setItem("esewa_return_to", returnTo);
+      } catch {
+        // ignore storage errors
+      }
       const response = await fetch(`${API_BASE}/api/initiate-payment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ plan: purchasePlan, billingCycle: purchaseCycle }),
+        body: JSON.stringify({ plan: purchasePlan, billingCycle: purchaseCycle, returnTo }),
       });
       const data = await response.json();
-      if (!response.ok || !data.paymentUrl) throw new Error(data.message || "Could not start payment");
-      window.location.assign(data.paymentUrl);
+      if (!response.ok) throw new Error(data.message || "Could not start payment");
+
+      if (data.gatewayUrl && data.formData) {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = data.gatewayUrl;
+        Object.entries(data.formData).forEach(([key, value]) => {
+          const hidden = document.createElement("input");
+          hidden.type = "hidden";
+          hidden.name = key;
+          hidden.value = String(value ?? "");
+          form.appendChild(hidden);
+        });
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+
+      if (data.paymentUrl) {
+        window.location.assign(data.paymentUrl);
+        return;
+      }
+
+      throw new Error("Payment gateway details missing from server response");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not start payment");
       setPurchasing(false);

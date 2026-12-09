@@ -77,7 +77,7 @@ export default function Prediction() {
   const chartData = isMonth ? forecast.monthData : forecast.yearData;
 
   return <div className="space-y-4 p-3 sm:p-4">
-    <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-sky-50 via-cyan-50 to-indigo-50 p-4 shadow-sm">
+    <section className="rounded-2xl ">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h1 className="text-xl font-bold text-slate-900">Sales Forecast</h1><p className="mt-1 text-sm text-slate-600">Live invoice-based projection using linear regression. Forecasts refresh as sales change.</p></div><span className="inline-flex items-center gap-2 self-start rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm"><TrendingUp size={14} className="text-emerald-600" />{isFetching ? "Updating sales data…" : "Live sales data"}</span></div>
     </section>
     <div className="grid gap-3 sm:grid-cols-3"><MetricCard label="Total business sales" value={forecast.totalBusinessSales} icon={<BarChart3 size={17} />} /><MetricCard label="Projected monthly sales" value={forecast.monthPrediction} subtext={`Recorded: ${formatCurrencyShort(forecast.monthActual)}`} icon={<CalendarDays size={17} />} /><MetricCard label="Projected yearly sales" value={forecast.yearPrediction} subtext={`Recorded: ${formatCurrencyShort(forecast.yearActual)}`} icon={<TrendingUp size={17} />} /></div>

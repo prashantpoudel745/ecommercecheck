@@ -4,14 +4,9 @@ import { ModulePageFrame } from "@/components/layout/ModulePageFrame";
 export default function CRM() {
   return (
     <ModulePageFrame
-      kicker="Customer operations"
+      kicker=""
       title="Customer Relationship Management"
-      subtitle="Track client relationships, follow-ups, and account activity inside a more disciplined business interface."
-      chips={[
-        "Client visibility",
-        "Relationship tracking",
-        "Sales follow-up",
-      ]}
+      subtitle=""
     >
       <CustomerOverview />
     </ModulePageFrame>

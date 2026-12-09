@@ -27,7 +27,7 @@ import {
   Tooltip,
   CartesianGrid
 } from "recharts";
-import { formatCurrency } from "@/utils/formatCurrency";
+import { formatCurrency, getCurrencyCode } from "@/utils/formatCurrency";
 import { CurrencyUtil } from "@/utils/currency.util";
 import { useGlobalDataStore } from "@/store/GlobalDataStore";
 import { useAuth } from "@/context/AuthContext";
@@ -39,6 +39,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const { state, setDashboard } = useGlobalDataStore();
   const { user } = useAuth();
+  const currencyCode = getCurrencyCode(user?.currencySymbol);
   const dashboardState = state.dashboard;
   const userId = user?._id || user?.id || user?.companyId;
 
@@ -366,7 +367,7 @@ export default function Dashboard() {
             <span className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
               {formatCurrency(grossRevenueVal)}
             </span>
-            <span className="text-xs font-bold text-slate-400">NPR</span>
+            <span className="text-xs font-bold text-slate-400">{currencyCode}</span>
           </div>
         </div>
 
@@ -379,7 +380,7 @@ export default function Dashboard() {
             <span className={`text-xl font-bold tracking-tight tabular-nums ${netProfitVal >= 0 ? "text-slate-900" : "text-rose-600"}`}>
               {formatCurrency(netProfitVal)}
             </span>
-            <span className="text-xs font-bold text-slate-400">NPR</span>
+            <span className="text-xs font-bold text-slate-400">{currencyCode}</span>
           </div>
         </div>
 
@@ -392,7 +393,7 @@ export default function Dashboard() {
             <span className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
               {formatCurrency(arVal)}
             </span>
-            <span className="text-xs font-bold text-slate-400">NPR</span>
+            <span className="text-xs font-bold text-slate-400">{currencyCode}</span>
           </div>
         </div>
 
@@ -405,7 +406,7 @@ export default function Dashboard() {
             <span className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
               {formatCurrency(apVal)}
             </span>
-            <span className="text-xs font-bold text-slate-400">NPR</span>
+            <span className="text-xs font-bold text-slate-400">{currencyCode}</span>
           </div>
         </div>
 
@@ -421,7 +422,7 @@ export default function Dashboard() {
             <span className="text-xl font-bold tracking-tight text-slate-900 tabular-nums">
               {formatCurrency(Math.abs(vatLiability))}
             </span>
-            <span className="text-xs font-bold text-slate-400">NPR</span>
+            <span className="text-xs font-bold text-slate-400">{currencyCode}</span>
           </div>
         </div>
 
@@ -765,7 +766,7 @@ export default function Dashboard() {
                     <th className="py-2.5 px-2">Invoice No. ↑</th>
                     <th className="py-2.5 px-2">Customer Name</th>
                     <th className="py-2.5 px-2">PAN</th>
-                    <th className="py-2.5 px-2">Amount (NPR)</th>
+                    <th className="py-2.5 px-2">Amount ({currencyCode})</th>
                     <th className="py-2.5 px-2">Status</th>
                   </tr>
                 </thead>
@@ -791,7 +792,7 @@ export default function Dashboard() {
                           {inv.buyerPAN || "-"}
                         </td>
                         <td className="py-3 px-2 font-semibold text-slate-900 tabular-nums">
-                          NPR {CurrencyUtil.format(inv.totalAmount || 0)}
+                          {formatCurrency(inv.totalAmount || 0)}
                         </td>
                         <td className="py-3 px-2">
                           <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -882,12 +883,12 @@ export default function Dashboard() {
                 </Link>
               </div>
 
-              <Link
+              {/* <Link
                 to="/settings/company"
                 className="mt-2 w-full flex items-center justify-center gap-1.5 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors"
               >
                 <span>Manage CBMS credentials</span>
-              </Link>
+              </Link> */}
             </div>
           </div>
 

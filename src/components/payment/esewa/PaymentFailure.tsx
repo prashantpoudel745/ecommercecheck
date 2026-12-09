@@ -51,13 +51,27 @@ export default function PaymentFailurePage() {
     return errorTitles[errorCode] || errorTitles["unknown_error"];
   };
 
+  const getSafeReturnTo = () => {
+    const raw = new URLSearchParams(window.location.search).get("returnTo") || "";
+    const cleaned = raw.split("?")[0];
+    if (cleaned.startsWith("/") && !cleaned.startsWith("//")) return cleaned;
+
+    try {
+      const stored = localStorage.getItem("esewa_return_to") || "";
+      if (stored.startsWith("/") && !stored.startsWith("//")) return stored;
+    } catch {
+      // ignore storage errors
+    }
+
+    return "/dashboard";
+  };
+
   const handleRetryPayment = () => {
-    // Redirect back to signup page to retry payment
-    window.location.href = "/signup";
+    window.location.href = getSafeReturnTo();
   };
 
   const handleGoHome = () => {
-    window.location.href = "/";
+    window.location.href = getSafeReturnTo();
   };
 
   const handleContactSupport = () => {

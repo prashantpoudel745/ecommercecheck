@@ -29,10 +29,11 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/utils/notify";
 import { getUserFriendlyErrorMessage } from "@/utils/errorHandler";
-import { formatCurrency, CURRENCY_SYMBOL } from "@/utils/formatCurrency";
+import { formatCurrency, getCurrencySymbol } from "@/utils/formatCurrency";
 import { JournalEntry,Account } from "../../../types/accounting.types";
 
 export default function JournalEntryList() {
+  const currencySymbol = getCurrencySymbol();
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
@@ -169,8 +170,8 @@ export default function JournalEntryList() {
                   <thead className="bg-slate-50/80 border-b">
                     <tr>
                       <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase text-[10px]">Account Ledger</th>
-                      <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase text-[10px] w-32">Debit ({CURRENCY_SYMBOL})</th>
-                      <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase text-[10px] w-32">Credit ({CURRENCY_SYMBOL})</th>
+                      <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase text-[10px] w-32">Debit ({currencySymbol})</th>
+                      <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase text-[10px] w-32">Credit ({currencySymbol})</th>
                       <th className="px-4 py-3 text-center font-bold text-slate-500 uppercase text-[10px] w-16"></th>
                     </tr>
                   </thead>

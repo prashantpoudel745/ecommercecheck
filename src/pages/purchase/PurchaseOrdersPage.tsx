@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchPurchaseOrders, convertPurchaseOrderToBill } from "@/services/purchase.service";
+import { fetchPurchaseOrders, convertPurchaseOrderToBill, deletePurchaseOrder } from "@/services/purchase.service";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Plus, ArrowRight, Loader2 } from "lucide-react";
+import { Plus, ArrowRight, Loader2, Trash2 } from "lucide-react";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { toast } from "@/utils/notify";
 
@@ -27,6 +27,24 @@ export default function PurchaseOrdersPage() {
       await queryClient.refetchQueries({ queryKey: ["purchase", "orders"], type: "all" });
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to create Purchase Proforma Invoice");
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const handleDeleteOrder = async (item: any) => {
+    if (item.linkedPurchaseBillId) return;
+    if (!window.confirm(`Delete purchase order ${item.orderNumber}? This cannot be undone.`)) return;
+    setProcessingId(item._id);
+    try {
+      await deletePurchaseOrder(item._id);
+      queryClient.setQueryData<{ data: any[] }>(["purchase", "orders"], (old) => {
+        if (!old?.data) return old;
+        return { ...old, data: old.data.filter((row) => row._id !== item._id) };
+      });
+      toast.success("Purchase Order deleted successfully!");
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to delete Purchase Order");
     } finally {
       setProcessingId(null);
     }
@@ -78,14 +96,16 @@ export default function PurchaseOrdersPage() {
                     <td className="px-3 py-3 sm:px-4 sm:py-4">{item.expectedDeliveryDate ? new Date(item.expectedDeliveryDate).toLocaleDateString() : "-"}</td>
                     <td className="px-4 py-4 font-medium">{formatCurrency(item.totalAmount)}</td>
                     <td className="px-3 py-3 sm:px-4 sm:py-4">
-                      {item.linkedPurchaseProformaId ? (
+                      {item.linkedPurchaseBillId ? (
+                        <span className="text-xs font-medium px-2 py-1 rounded bg-emerald-100 text-emerald-700">Invoiced</span>
+                      ) : item.linkedPurchaseProformaId ? (
                         <span className="text-xs font-medium px-2 py-1 rounded bg-green-100 text-green-700">Proforma created</span>
                       ) : (
                         <span className="text-xs font-medium px-2 py-1 rounded bg-amber-100 text-amber-700">Purchase Order</span>
                       )}
                     </td>
                     <td className="px-3 py-3 sm:px-4 sm:py-4 flex gap-2 justify-center items-center">
-                      {!item.linkedPurchaseProformaId && (
+                      {!item.linkedPurchaseProformaId && !item.linkedPurchaseBillId && (
                         <Button
                           variant="outline"
                           size="sm"
@@ -97,6 +117,16 @@ export default function PurchaseOrdersPage() {
                           {processingId === item._id ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <ArrowRight className="w-3 h-3 mr-1" />} To Proforma
                         </Button>
                       )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteOrder(item)}
+                        disabled={processingId === item._id || !!item.linkedPurchaseBillId}
+                        className="text-rose-600 hover:text-rose-800 hover:bg-rose-50 disabled:opacity-40"
+                        title={item.linkedPurchaseBillId ? "Cannot delete: already reached purchase invoice" : "Delete Purchase Order"}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </td>
                   </tr>
                 ))

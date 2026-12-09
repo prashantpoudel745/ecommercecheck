@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button"; // Adjust path based on your project structure
 import { Download } from "lucide-react";
-import { CURRENCY_SYMBOL } from "@/utils/formatCurrency";
+import { getCurrencySymbol } from "@/utils/formatCurrency";
 import { formatCurrencyValue } from "@/functions/formatcurrencyvalue";
 
 const DownloadInventoryCSVButton = ({ products }) => {
   const convertToCSV = (data) => {
+    const currencySymbol = getCurrencySymbol();
     const headers = [
       "Product Name",
       "ID",
@@ -31,7 +32,7 @@ const DownloadInventoryCSVButton = ({ products }) => {
         product.name || "",
         product._id || "",
         (product.tags || product.category ? (product.tags || [product.category]).join(", ") : ""),
-        product.price ? `${CURRENCY_SYMBOL}${formatCurrencyValue(product.price)}` : "",
+        product.price ? `${currencySymbol}${formatCurrencyValue(product.price)}` : "",
         product.quantity || 0,
         product.maxStock || 0,
         stockPercentage,

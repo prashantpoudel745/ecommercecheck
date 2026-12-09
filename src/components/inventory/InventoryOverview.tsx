@@ -18,7 +18,7 @@ import { DeleteInventory } from "./DeleteInventory";
 import DownloadInventoryCSVButton from "./DownloadInventorycsv";
 import AddInventoryButton from "./AddInventory";
 import { Product, InventoryStats } from "../../../types/inventory.types";
-import { CURRENCY_SYMBOL } from "@/utils/formatCurrency";
+import { getCurrencySymbol } from "@/utils/formatCurrency";
 import { useAuth } from "@/context/AuthContext";
 import { formatCurrencyValue } from "@/functions/formatcurrencyvalue";
 import { CurrencyUtil } from "@/utils/currency.util";
@@ -359,7 +359,7 @@ export function InventoryOverview() {
               </div>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-2 font-mono">
-              {CURRENCY_SYMBOL} {formatCurrencyValue(stats.inventoryValue)}
+              {getCurrencySymbol(user?.currencySymbol)} {formatCurrencyValue(stats.inventoryValue)}
             </h3>
             <p className="text-[11px] text-slate-400 mt-0.5">
               Combined stock value at unit price
@@ -369,14 +369,14 @@ export function InventoryOverview() {
             <span>Top product value</span>
             <span className="font-bold text-emerald-700">
               {products.length > 0
-                ? `${CURRENCY_SYMBOL} ${formatCurrencyValue(
+                ? `${getCurrencySymbol(user?.currencySymbol)} ${formatCurrencyValue(
                     Math.max(
                       ...products.map((p) =>
                         CurrencyUtil.mul(p.price || 0, p.quantity || 0).toNumber()
                       )
                     )
                   )}`
-                : "NPR 0"}
+                : `${getCurrencySymbol(user?.currencySymbol)} 0`}
             </span>
           </div>
         </div>
@@ -605,7 +605,7 @@ export function InventoryOverview() {
 
                       {/* Unit price */}
                       <td className="py-3.5 px-4 whitespace-nowrap font-mono font-bold text-slate-900">
-                        {CURRENCY_SYMBOL} {formatCurrencyValue(product.price)}
+                        {getCurrencySymbol(user?.currencySymbol)} {formatCurrencyValue(product.price)}
                       </td>
 
                       {/* Stock Level & Progress */}

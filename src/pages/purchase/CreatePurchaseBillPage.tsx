@@ -3,9 +3,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/utils/notify";
-import { createPurchaseBill, fetchPurchaseProforma, fetchSupplierLedgers, fetchSuppliers } from "@/services/purchase.service";
+import { createPurchaseBill, createSupplier, fetchPurchaseProforma, fetchSupplierLedgers, fetchSuppliers } from "@/services/purchase.service";
 import { getAccounts } from "@/services/accounting.service";
 import { Plus, Trash2 } from "lucide-react";
+import ScanDocumentButton from "@/components/common/ScanDocumentButton";
+import { BillData } from "../../../types/ocr.types";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { buildSupplierOptions } from "@/utils/supplierOptions";
 
@@ -37,13 +39,21 @@ export default function CreatePurchaseBillPage() {
     paymentAccountId: "",
     transactionId: "",
     taxRate: 13,
-    taxIncluded: false,
+    taxIncluded: true,
     items: [{ itemName: "", unit: "pcs", quantity: 1, price: 0, amount: 0, vatExempt: false }],
   });
 
   const [accounts, setAccounts] = useState<any[]>([]);
   const [ledgerAccounts, setLedgerAccounts] = useState<any[]>([]);
   const [suppliers, setSuppliers] = useState<any[]>([]);
+  const [showNewSupplierForm, setShowNewSupplierForm] = useState(false);
+  const [creatingSupplier, setCreatingSupplier] = useState(false);
+  const [newSupplierData, setNewSupplierData] = useState({
+    companyName: "",
+    email: "",
+    phone: "",
+    taxNumber: "",
+  });
 
   useEffect(() => {
     fetchSuppliers()
@@ -202,11 +212,105 @@ export default function CreatePurchaseBillPage() {
     }
   };
 
+  const handleCreateInlineSupplier = async () => {
+    const companyName = newSupplierData.companyName.trim();
+    if (!companyName) {
+      toast.error("Supplier name is required");
+      return;
+    }
+    setCreatingSupplier(true);
+    try {
+      const res = await createSupplier({
+        companyName,
+        email: newSupplierData.email.trim() || undefined,
+        phone: newSupplierData.phone.trim() || undefined,
+        taxNumber: newSupplierData.taxNumber.trim() || undefined,
+      });
+      const created = res?.data || res?.supplier || {
+        _id: `sup-${Date.now()}`,
+        companyName,
+        email: newSupplierData.email.trim(),
+        phone: newSupplierData.phone.trim(),
+        taxNumber: newSupplierData.taxNumber.trim(),
+      };
+      setSuppliers((prev) => [created, ...prev]);
+      setFormData((prev: any) => ({
+        ...prev,
+        supplierName: created.companyName || companyName,
+        supplierPAN: created.taxNumber || prev.supplierPAN || "",
+        supplierPhone: created.phone || prev.supplierPhone || "",
+      }));
+      setShowNewSupplierForm(false);
+      setNewSupplierData({ companyName: "", email: "", phone: "", taxNumber: "" });
+      toast.success(`Supplier "${companyName}" created and selected`);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to create supplier");
+    } finally {
+      setCreatingSupplier(false);
+    }
+  };
+
+  const handleOcrExtracted = (data: BillData) => {
+    let matchedSupplier: any = null;
+    if (data.clientName) {
+      const needle = data.clientName.trim().toLowerCase();
+      matchedSupplier = supplierOptions.find((s: any) => {
+        const candidate = String(s.companyName || s.name || s.supplierName || "").trim().toLowerCase();
+        return candidate === needle || candidate.includes(needle) || needle.includes(candidate);
+      });
+      if (!matchedSupplier) {
+        setNewSupplierData({
+          companyName: data.clientName.trim(),
+          email: data.email || "",
+          phone: data.phone || "",
+          taxNumber: data.vatNo || "",
+        });
+        setShowNewSupplierForm(true);
+      } else {
+        setShowNewSupplierForm(false);
+      }
+    }
+
+    setFormData((current: any) => {
+      const resolvedSupplier = matchedSupplier
+        ? matchedSupplier.companyName || matchedSupplier.name || matchedSupplier.supplierName
+        : data.clientName
+        ? ""
+        : current.supplierName;
+      return {
+        ...current,
+        supplierName: resolvedSupplier,
+      supplierBillNumber: data.vatBillNo || current.supplierBillNumber,
+      supplierPAN: matchedSupplier?.taxNumber || matchedSupplier?.panNumber || data.vatNo || current.supplierPAN,
+      supplierPhone: matchedSupplier?.phone || data.phone || current.supplierPhone,
+      taxRate: data.taxRate !== undefined ? Number(data.taxRate) : current.taxRate,
+      taxIncluded: typeof data.taxIncluded === "boolean" ? data.taxIncluded : current.taxIncluded,
+      items:
+        Array.isArray(data.items) && data.items.length > 0
+          ? data.items.map((it) => {
+              const qty = Number(it.quantity || 1);
+              const price = Number(it.price || 0);
+              return {
+                itemName: it.itemName || "",
+                unit: "pcs",
+                quantity: qty,
+                price,
+                amount: Number(it.amount || qty * price),
+                vatExempt: false,
+              };
+            })
+          : current.items,
+      };
+    });
+  };
+
   return (
     <div className="p-4 sm:p-4 max-w-6xl mx-auto w-full">
-      <div className="mb-3 rounded-[32px] border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-slate-50 p-4 shadow-sm">
-        <h1 className="text-3xl font-semibold text-slate-900">Record Purchase Invoice</h1>
-        <p className="mt-2 text-slate-600">Capture supplier billing details with tax, payment, and line item tracking.</p>
+      <div className="mb-3 rounded-[32px] flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-semibold text-slate-900">Record Purchase Invoice</h1>
+        </div>
+        <ScanDocumentButton onDataExtracted={handleOcrExtracted} />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
@@ -222,7 +326,16 @@ export default function CreatePurchaseBillPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">Supplier Name *</label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-sm font-medium text-slate-700">Supplier Name *</label>
+                  <button
+                    type="button"
+                    onClick={() => setShowNewSupplierForm((v) => !v)}
+                    className="text-xs font-medium text-emerald-600 hover:text-emerald-700"
+                  >
+                    {showNewSupplierForm ? "Cancel" : "+ New Supplier"}
+                  </button>
+                </div>
                 <select
                   name="supplierName"
                   required
@@ -249,12 +362,45 @@ export default function CreatePurchaseBillPage() {
                     );
                   })}
                 </select>
-                <p className="text-[11px] text-slate-500">
-                  New suppliers must be created as a ledger under Sundry Creditors in{" "}
-                  <a href="/accounting" target="_blank" rel="noreferrer" className="text-emerald-600 underline font-medium">
-                    Chart of Accounts
-                  </a>.
-                </p>
+                {showNewSupplierForm && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
+                    <p className="text-xs font-semibold text-emerald-900">
+                      Create New Supplier
+                    </p>
+                    <input
+                      type="text"
+                      value={newSupplierData.companyName}
+                      onChange={(e) => setNewSupplierData((p) => ({ ...p, companyName: e.target.value }))}
+                      placeholder="Supplier / Company Name *"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="email"
+                        value={newSupplierData.email}
+                        onChange={(e) => setNewSupplierData((p) => ({ ...p, email: e.target.value }))}
+                        placeholder="Email (optional)"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={newSupplierData.taxNumber}
+                        onChange={(e) => setNewSupplierData((p) => ({ ...p, taxNumber: e.target.value }))}
+                        placeholder="9-digit PAN (optional)"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={creatingSupplier}
+                      onClick={handleCreateInlineSupplier}
+                      className="h-8 w-full rounded-lg bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700"
+                    >
+                      {creatingSupplier ? "Creating..." : "Save & Select Supplier"}
+                    </Button>
+                  </div>
+                )}
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700">Supplier VAT Bill Number</label>

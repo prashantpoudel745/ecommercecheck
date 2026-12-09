@@ -209,11 +209,11 @@ export default function CompanySettingsPage() {
               </h1>
               <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-amber-200">
                 <ShieldCheck size={13} className="text-amber-700" />
-                Optional IRD setup
+                Optional setup
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              PAN/VAT, IRD registration, and address details are optional. Add them when you need statutory invoice printing or CBMS sync.
+              PAN/VAT and address details are optional.
             </p>
           </div>
 
@@ -352,7 +352,7 @@ export default function CompanySettingsPage() {
           </section>
 
           {/* 2. IRD Registration Details */}
-          <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs">
+          {/* <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs">
             <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
                 <ShieldCheck size={18} />
@@ -394,10 +394,10 @@ export default function CompanySettingsPage() {
                 />
               </div>
             </div>
-          </section>
+          </section> */}
 
           {/* 3. Default VAT / Tax Masters */}
-          <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs">
+          {/* <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs">
             <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
                 <Percent size={18} />
@@ -472,7 +472,6 @@ export default function CompanySettingsPage() {
               </button>
             </div>
 
-            {/* List of Tax Masters */}
             {taxMasters.length > 0 && (
               <div className="mt-5 space-y-2.5 pt-4 border-t border-slate-100">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -513,7 +512,7 @@ export default function CompanySettingsPage() {
                 </div>
               </div>
             )}
-          </section>
+          </section> */}
 
           {/* 4. Company Address */}
           <section className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-xs">
@@ -624,7 +623,7 @@ export default function CompanySettingsPage() {
                     Branch Information
                   </h2>
                   <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                    Recommended by IRD
+                    Recommended
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">

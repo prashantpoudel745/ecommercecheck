@@ -237,255 +237,255 @@ const AddInventoryButton = ({ onInventoryAdded }: AddInventoryButtonProps) => {
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[520px]">
-          <DialogHeader>
-            <DialogTitle>Add inventory item</DialogTitle>
-            <DialogDescription>
-              Enter the item by hand, or scan a bill to fill the form for you.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-slate-800">Have a bill?</p>
-              <p className="text-xs text-slate-500">
-                We'll read the item, quantity and price from it.
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setScannerOpen(true)}
-              disabled={isSubmitting}
-              className="shrink-0 gap-1.5 bg-white"
-            >
-              <ScanLine className="h-4 w-4" />
-              Scan bill
-            </Button>
+        <DialogContent className="sm:max-w-[620px] p-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+          <div className="border-b border-slate-200/80 bg-white px-6 py-4 pr-12">
+            <DialogHeader>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <DialogTitle className="text-base font-semibold text-slate-900">
+                    Add Inventory Item
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-slate-500 mt-0.5">
+                    Enter product stock details or scan a PDF/image bill to auto-fill
+                  </DialogDescription>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setScannerOpen(true)}
+                  disabled={isSubmitting}
+                  className="h-8 shrink-0 rounded-lg border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 shadow-2xs hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                >
+                  <ScanLine className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
+                  Scan PDF / Image
+                </Button>
+              </div>
+            </DialogHeader>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Item */}
-            <fieldset className="space-y-4" disabled={isSubmitting}>
-              <legend className="mb-1 text-sm font-semibold text-slate-900">
-                Item
-              </legend>
+          <form onSubmit={handleSubmit}>
+            <div className="max-h-[calc(90vh-140px)] overflow-y-auto px-6 py-5 space-y-5">
+              {/* Item Details */}
+              <fieldset className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3.5" disabled={isSubmitting}>
+                <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Item Details
+                </legend>
 
-              <Field id="name" label="Product name">
-                <Input
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="e.g. Full cream milk 1L"
-                  autoComplete="off"
-                  required
-                />
-              </Field>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Field id="name" label="Product name">
+                    <Input
+                      id="name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="e.g. Full cream milk 1L"
+                      autoComplete="off"
+                      required
+                      className="h-9 rounded-lg border-slate-200 bg-white text-sm"
+                    />
+                  </Field>
 
-              <Field id="clientname" label="Client name">
-                <Input
-                  id="clientname"
-                  name="clientname"
-                  value={formData.clientname}
-                  onChange={handleChange}
-                  placeholder="Who this stock belongs to"
-                  autoComplete="off"
-                  required
-                />
-              </Field>
-
-              <Field id="tags" label="Tags" hint="Separate with commas. Optional.">
-                <Input
-                  id="tags"
-                  name="tags"
-                  value={formData.tags}
-                  onChange={handleChange}
-                  placeholder="dairy, cold, supplier-a"
-                  autoComplete="off"
-                />
-              </Field>
-            </fieldset>
-
-            {/* Units */}
-            <fieldset className="space-y-4" disabled={isSubmitting}>
-              <legend className="mb-1 text-sm font-semibold text-slate-900">
-                Units
-              </legend>
-
-              <Field
-                id="baseUnit"
-                label="Base unit"
-                hint="The smallest unit you count and price this item in."
-              >
-                <Select value={formData.baseUnit} onValueChange={handleBaseUnitChange}>
-                  <SelectTrigger id="baseUnit">
-                    <SelectValue placeholder="Select base unit" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {BASE_UNITS.map((u) => (
-                      <SelectItem key={u.value} value={u.value}>
-                        {u.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-slate-700">
-                    Alternate units
-                  </Label>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={addRow}
-                    disabled={!canAddRow}
-                    className="h-8 gap-1 px-2 text-slate-700"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add unit
-                  </Button>
+                  <Field id="clientname" label="Supplier / Client name">
+                    <Input
+                      id="clientname"
+                      name="clientname"
+                      value={formData.clientname}
+                      onChange={handleChange}
+                      placeholder="Owner or supplier name"
+                      autoComplete="off"
+                      required
+                      className="h-9 rounded-lg border-slate-200 bg-white text-sm"
+                    />
+                  </Field>
                 </div>
 
-                {alternateRows.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    Optional. Add a larger unit you buy or sell in, like a carton.
-                  </p>
-                ) : (
-                  <ul className="space-y-2">
-                    {alternateRows.map((row) => {
-                      const factor = Number(row.factor);
-                      return (
-                        <li key={row.id} className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <Select
-                              value={row.unit || undefined}
-                              onValueChange={(v) => updateRow(row.id, { unit: v })}
-                            >
-                              <SelectTrigger
-                                className="w-[130px] shrink-0"
-                                aria-label="Alternate unit"
+                <Field id="tags" label="Tags" hint="Separate with commas (optional).">
+                  <Input
+                    id="tags"
+                    name="tags"
+                    value={formData.tags}
+                    onChange={handleChange}
+                    placeholder="dairy, cold, supplier-a"
+                    autoComplete="off"
+                    className="h-9 rounded-lg border-slate-200 bg-white text-sm"
+                  />
+                </Field>
+              </fieldset>
+
+              {/* Stock, Price & Base Unit */}
+              <fieldset className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3.5" disabled={isSubmitting}>
+                <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Stock & Pricing
+                </legend>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <Field id="baseUnit" label="Base unit">
+                    <Select value={formData.baseUnit} onValueChange={handleBaseUnitChange}>
+                      <SelectTrigger id="baseUnit" className="h-9 rounded-lg border-slate-200 bg-white text-sm">
+                        <SelectValue placeholder="Select unit" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {BASE_UNITS.map((u) => (
+                          <SelectItem key={u.value} value={u.value}>
+                            {u.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+
+                  <Field id="quantity" label={`Quantity (${baseUnitLabel})`}>
+                    <Input
+                      id="quantity"
+                      name="quantity"
+                      type="number"
+                      inputMode="decimal"
+                      value={formData.quantity}
+                      onChange={handleChange}
+                      placeholder="0"
+                      min="0"
+                      required
+                      className="h-9 rounded-lg border-slate-200 bg-white text-sm tabular-nums"
+                    />
+                  </Field>
+
+                  <Field id="price" label={`Price / ${baseUnitLabel}`}>
+                    <Input
+                      id="price"
+                      name="price"
+                      type="number"
+                      inputMode="decimal"
+                      value={formData.price}
+                      onChange={handleChange}
+                      placeholder="0.00"
+                      step="0.01"
+                      min="0"
+                      required
+                      className="h-9 rounded-lg border-slate-200 bg-white text-sm tabular-nums"
+                    />
+                  </Field>
+                </div>
+
+                {/* Alternate Units */}
+                <div className="border-t border-slate-200/70 pt-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-medium text-slate-700">
+                      Alternate Units
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={addRow}
+                      disabled={!canAddRow}
+                      className="h-7 gap-1 rounded-md border-slate-200 bg-white px-2 text-xs text-slate-700 hover:bg-slate-50"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Unit
+                    </Button>
+                  </div>
+
+                  {alternateRows.length === 0 ? (
+                    <p className="text-[11px] text-slate-500">
+                      Optional. Define larger pack sizes (e.g. 1 CARTON = 24 {baseUnitLabel}).
+                    </p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {alternateRows.map((row) => {
+                        const factor = Number(row.factor);
+                        return (
+                          <li key={row.id} className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <Select
+                                value={row.unit || undefined}
+                                onValueChange={(v) => updateRow(row.id, { unit: v })}
                               >
-                                <SelectValue placeholder="Unit" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {availableFor(row.unit).map((u) => (
-                                  <SelectItem key={u.value} value={u.value}>
-                                    {u.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                                <SelectTrigger
+                                  className="h-9 w-[130px] shrink-0 rounded-lg border-slate-200 bg-white text-xs"
+                                  aria-label="Alternate unit"
+                                >
+                                  <SelectValue placeholder="Unit" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {availableFor(row.unit).map((u) => (
+                                    <SelectItem key={u.value} value={u.value}>
+                                      {u.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
 
-                            <span className="shrink-0 text-sm text-slate-500">=</span>
+                              <span className="shrink-0 text-xs text-slate-500">=</span>
 
-                            <Input
-                              type="number"
-                              inputMode="decimal"
-                              min="0"
-                              step="any"
-                              value={row.factor}
-                              onChange={(e) =>
-                                updateRow(row.id, { factor: e.target.value })
-                              }
-                              placeholder="24"
-                              aria-label={`${row.unit || "Alternate unit"} size in ${baseUnitLabel}`}
-                              className="min-w-0"
-                            />
+                              <Input
+                                type="number"
+                                inputMode="decimal"
+                                min="0"
+                                step="any"
+                                value={row.factor}
+                                onChange={(e) =>
+                                  updateRow(row.id, { factor: e.target.value })
+                                }
+                                placeholder="24"
+                                aria-label={`${row.unit || "Alternate unit"} size in ${baseUnitLabel}`}
+                                className="h-9 min-w-0 rounded-lg border-slate-200 bg-white text-sm tabular-nums"
+                              />
 
-                            <span className="shrink-0 text-sm text-slate-500">
-                              {baseUnitLabel}
-                            </span>
+                              <span className="shrink-0 text-xs font-medium text-slate-600">
+                                {baseUnitLabel}
+                              </span>
 
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => removeRow(row.id)}
-                              aria-label="Remove alternate unit"
-                              className="h-8 w-8 shrink-0 text-slate-500 hover:text-red-600"
-                            >
-                              <X className="h-4 w-4" />
-                            </Button>
-                          </div>
-                          {row.unit && factor > 0 && (
-                            <p className="pl-1 text-xs text-slate-500">
-                              1 {row.unit} = {factor} {baseUnitLabel}
-                            </p>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => removeRow(row.id)}
+                                aria-label="Remove alternate unit"
+                                className="h-8 w-8 shrink-0 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                            {row.unit && factor > 0 && (
+                              <p className="pl-1 text-[11px] text-slate-500">
+                                1 {row.unit} = {factor} {baseUnitLabel}
+                              </p>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
 
-                {hasIncomplete && (
-                  <p className="text-xs text-red-600" role="alert">
-                    Choose a unit and enter a number above 0 for each alternate
-                    unit, or remove the row.
-                  </p>
-                )}
-              </div>
-            </fieldset>
+                  {hasIncomplete && (
+                    <p className="text-xs text-rose-600" role="alert">
+                      Choose a unit and enter a number above 0 for each alternate unit, or remove the row.
+                    </p>
+                  )}
+                </div>
+              </fieldset>
+            </div>
 
-            {/* Stock & price */}
-            <fieldset className="space-y-4" disabled={isSubmitting}>
-              <legend className="mb-1 text-sm font-semibold text-slate-900">
-                Stock and price
-              </legend>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field id="quantity" label="Quantity" hint={`In ${baseUnitLabel}`}>
-                  <Input
-                    id="quantity"
-                    name="quantity"
-                    type="number"
-                    inputMode="decimal"
-                    value={formData.quantity}
-                    onChange={handleChange}
-                    placeholder="0"
-                    min="0"
-                    required
-                  />
-                </Field>
-
-                <Field id="price" label="Price per item" hint={`Per ${baseUnitLabel}`}>
-                  <Input
-                    id="price"
-                    name="price"
-                    type="number"
-                    inputMode="decimal"
-                    value={formData.price}
-                    onChange={handleChange}
-                    placeholder="0.00"
-                    step="0.01"
-                    min="0"
-                    required
-                  />
-                </Field>
-              </div>
-            </fieldset>
-
-            <DialogFooter className="gap-2 border-t border-slate-200 pt-4 sm:gap-0">
+            <DialogFooter className="border-t border-slate-200 bg-slate-50/80 px-6 py-3.5 gap-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
                 onClick={() => handleOpenChange(false)}
                 disabled={isSubmitting}
+                className="h-9 rounded-lg border-slate-200 text-xs"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
                 disabled={isSubmitting || hasIncomplete}
-                className="min-w-[130px] gap-2"
+                className="h-9 min-w-[120px] gap-2 rounded-lg bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isSubmitting ? "Adding…" : "Add item"}
+                {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {isSubmitting ? "Adding…" : "Add Item"}
               </Button>
             </DialogFooter>
           </form>

@@ -13,18 +13,55 @@ import {
 import { useNavigate } from "react-router-dom";
 const API_BASE = import.meta.env.VITE_API_URL||"";
 
-export default function PaymentSuccessPage({ userData, onSuccess }) {
+const getSafeReturnTo = () => {
+  const rawParam = new URLSearchParams(window.location.search).get("returnTo") || "";
+  const cleanedParam = rawParam.split("?")[0];
+  if (cleanedParam.startsWith("/") && !cleanedParam.startsWith("//")) return cleanedParam;
+
+  try {
+    const stored = localStorage.getItem("esewa_return_to") || "";
+    if (stored.startsWith("/") && !stored.startsWith("//")) return stored;
+  } catch {
+    // ignore storage errors
+  }
+
+  return "/dashboard";
+};
+
+const extractEsewaDataParam = () => {
+  const search = window.location.search || "";
+  const direct = new URLSearchParams(search).get("data");
+  if (direct) return direct;
+
+  // Fallback if a callback URL ever contained another '?' before ?data=
+  const match = search.match(/[?&]data=([^&]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+};
+
+const decodeEsewaPayload = (encodedData: string) => {
+  const normalized = encodedData.replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "+");
+  const decodedString = atob(normalized);
+  return JSON.parse(decodedString);
+};
+
+export default function PaymentSuccessPage({
+  userData,
+  onSuccess,
+}: {
+  userData?: any;
+  onSuccess?: (data: any) => void;
+} = {}) {
   const navigate = useNavigate();
-  const [paymentData, setPaymentData] = useState(null);
+  const [paymentData, setPaymentData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [verificationStatus, setVerificationStatus] = useState("pending");
+  const returnTo = getSafeReturnTo();
 
   const initializePayment = async () => {
     try {
-      // Get URL parameters
-      const urlParams = new URLSearchParams(window.location.search);
-      const encodedData = urlParams.get("data");
+      // Get URL parameters (handles both ?data=... and fallback if ? appeared twice)
+      const encodedData = extractEsewaDataParam();
 
       if (!encodedData) {
         setError("Payment data not found in URL");
@@ -35,8 +72,7 @@ export default function PaymentSuccessPage({ userData, onSuccess }) {
       // Decode the base64 data from eSewa
       let decodedData;
       try {
-        const decodedString = atob(encodedData);
-        decodedData = JSON.parse(decodedString);
+        decodedData = decodeEsewaPayload(encodedData);
       } catch (err) {
         setError("Invalid payment data format");
         setLoading(false);
@@ -109,13 +145,25 @@ export default function PaymentSuccessPage({ userData, onSuccess }) {
         });
         setVerificationStatus("verified");
 
-        // 🟢 Automatically call signup API here
-        await autoSignup();
+        // 🟢 Automatically call signup API only if pendingUserData exists
+        if (localStorage.getItem("pendingUserData")) {
+          await autoSignup();
+        }
 
         // Call parent success handler if provided
         if (onSuccess) {
           onSuccess(result.data);
         }
+
+        // Return to the originating page after brief confirmation
+        try {
+          localStorage.removeItem("esewa_return_to");
+        } catch {
+          // ignore storage errors
+        }
+        setTimeout(() => {
+          navigate(returnTo, { replace: true });
+        }, 1500);
       } else {
         setError(result.message || "Payment verification failed");
         setVerificationStatus("failed");
@@ -157,24 +205,26 @@ export default function PaymentSuccessPage({ userData, onSuccess }) {
   };
 
   const handleContinue = async () => {
-    navigate("/");
+    navigate(returnTo, { replace: true });
   };
 
   const handleRetryVerification = async () => {
     setLoading(true);
     setError("");
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const encodedData = urlParams.get("data");
+    const encodedData = extractEsewaDataParam();
 
     if (encodedData) {
       try {
-        const decodedData = JSON.parse(atob(encodedData));
+        const decodedData = decodeEsewaPayload(encodedData);
         await verifyPaymentWithBackend(decodedData);
       } catch (err) {
         setError("Failed to retry verification");
         setLoading(false);
       }
+    } else {
+      setError("Payment data not found in URL");
+      setLoading(false);
     }
   };
 

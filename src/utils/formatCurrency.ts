@@ -7,12 +7,21 @@ const CURRENCY_SYMBOL_ALIASES: Record<string, string> = {
   "â‚¬": "€",
 };
 
+const CURRENCY_CODE_BY_SYMBOL: Record<string, string> = {
+  "रु": "NPR",
+  "₹": "INR",
+  "$": "USD",
+  "€": "EUR",
+};
+
 export const normalizeCurrencySymbol = (symbol?: string | null) => {
   if (!symbol) return "रु";
   return CURRENCY_SYMBOL_ALIASES[symbol] || symbol;
 };
 
-export const getCurrencySymbol = () => {
+export const getCurrencySymbol = (overrideSymbol?: string | null) => {
+  if (overrideSymbol) return normalizeCurrencySymbol(overrideSymbol);
+
   if (typeof window !== "undefined") {
     const user = (window as any).__AUTH_USER__;
     if (user?.currencySymbol) return normalizeCurrencySymbol(user.currencySymbol);
@@ -29,6 +38,11 @@ export const getCurrencySymbol = () => {
   }
 
   return "रु";
+};
+
+export const getCurrencyCode = (overrideSymbol?: string | null): string => {
+  const sym = getCurrencySymbol(overrideSymbol);
+  return CURRENCY_CODE_BY_SYMBOL[sym] || "NPR";
 };
 
 export const CURRENCY_SYMBOL = getCurrencySymbol();

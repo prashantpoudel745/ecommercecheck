@@ -8,6 +8,11 @@ export const fetchPurchaseOrders = async () => {
   return response.data;
 };
 
+export const deletePurchaseOrder = async (id: string) => {
+  const response = await api.delete(`/purchase/orders/${id}`);
+  return response.data;
+};
+
 export const createPurchaseOrder = async (data: ApiPayload) => {
   const response = await api.post("/purchase/orders", data);
   return response.data;

@@ -66,6 +66,11 @@ export const fetchQuotations = async () => {
   return response.data;
 };
 
+export const deleteQuotation = async (id: string) => {
+  const response = await api.delete(`/sales/quotations/${id}`);
+  return response.data;
+};
+
 export const fetchSalesOrders = async () => {
   const response = await api.get("/sales/orders");
   return response.data;

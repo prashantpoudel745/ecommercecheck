@@ -5,7 +5,7 @@ import { ModulePageFrame } from "@/components/layout/ModulePageFrame";
 export default function Inventory() {
   return (
     <ModulePageFrame
-      kicker="Stock operations"
+      kicker=""
       title="Inventory Management"
       subtitle=""
     >

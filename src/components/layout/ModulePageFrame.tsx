@@ -15,7 +15,6 @@ export function ModulePageFrame({
       <section className="enterprise-panel overflow-hidden p-3 sm:p-4 lg:p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl space-y-2 sm:space-y-3">
-            <div className="enterprise-kicker">{kicker}</div>
             <div className="space-y-1.5 sm:space-y-2">
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-tight text-slate-950">
                 {title}

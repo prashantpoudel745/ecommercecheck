@@ -6,6 +6,8 @@ import { toast } from "@/utils/notify";
 import { createInvoice } from "@/services/sales.service";
 import api from "@/utils/api";
 import { Plus, Trash2, Lock, ShieldCheck, Calendar, CheckCircle2 } from "lucide-react";
+import ScanDocumentButton from "@/components/common/ScanDocumentButton";
+import { BillData } from "../../../types/ocr.types";
 import { CURRENCY_SYMBOL, formatCurrency } from "@/utils/formatCurrency";
 import { formatCurrencyValue } from "@/functions/formatcurrencyvalue";
 import { fetchInventoryItem } from "@/hooks/fetchInventoryItems";
@@ -43,7 +45,7 @@ export default function CreateInvoicePage() {
   const [loading, setLoading] = useState(false);
   const [sendEmail, setSendEmail] = useState(false);
   const [taxRate] = useState(FIXED_VAT_RATE);
-  const [taxIncluded, setTaxIncluded] = useState(sourceSalesOrder?.taxIncluded || false);
+  const [taxIncluded, setTaxIncluded] = useState(sourceSalesOrder?.taxIncluded ?? true);
   const [paymentStatus, setPaymentStatus] = useState(sourceSalesOrder?.paymentStatus || "due");
   const [amountPaid, setAmountPaid] = useState(Number(sourceSalesOrder?.amountPaid || 0));
   const [subtotal, setSubtotal] = useState(0);
@@ -114,6 +116,29 @@ export default function CreateInvoicePage() {
         setInventoryItems([]);
       });
   }, []);
+
+  const handleOcrExtracted = (data: BillData) => {
+    if (data.clientName) setCustomerName(data.clientName);
+    if (data.email) setCustomerEmail(data.email);
+    if (data.phone) setCustomerPhone(data.phone);
+    if (data.vatNo) setVatNo(data.vatNo);
+    if (typeof data.taxIncluded === "boolean") setTaxIncluded(data.taxIncluded);
+    if (Array.isArray(data.items) && data.items.length > 0) {
+      setItems(
+        data.items.map((it) => {
+          const qty = Number(it.quantity || 1);
+          const price = Number(it.price || 0);
+          return {
+            itemName: it.itemName || "",
+            quantity: qty,
+            price,
+            amount: Number(it.amount || qty * price),
+            vatExempt: false,
+          };
+        })
+      );
+    }
+  };
 
   useEffect(() => {
     let sub = 0;
@@ -245,28 +270,19 @@ export default function CreateInvoicePage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              New Tax Invoice (नयाँ कर विजक)
+              New Tax Invoice
             </h1>
-            <span className="badge-fiscal">
-              <Calendar size={12} className="text-slate-500" />
-              FY 2082/83
-            </span>
-            <span className="badge-cbms">
-              <ShieldCheck size={12} />
-              CBMS Connected
-            </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Sequential invoice generation compliant with Nepal IRD electronic billing regulations.
-          </p>
+          
         </div>
 
         <div className="flex items-center gap-2">
+          <ScanDocumentButton onDataExtracted={handleOcrExtracted} />
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => navigate("/sales/invoices")}
+            onClick={() => navigate("/sales/invoice")}
             className="text-xs"
           >
             Cancel

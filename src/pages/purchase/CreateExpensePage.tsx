@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/utils/notify";
 import { createExpense } from "@/services/purchase.service";
 import { formatCurrency } from "@/utils/formatCurrency";
+import ScanDocumentButton from "@/components/common/ScanDocumentButton";
+import { BillData } from "../../../types/ocr.types";
 
 type ExpenseRow = {
   _id: string;
@@ -26,7 +28,7 @@ export default function CreateExpensePage() {
   const [loading, setLoading] = useState(false);
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState<string>("");
-  const [formData, setFormData] = useState<any>({ category: "OTHER", taxRate: 13, taxIncluded: false });
+  const [formData, setFormData] = useState<any>({ category: "OTHER", taxRate: 13, taxIncluded: true });
 
   const amount = Number(formData.amount || 0);
   const rate = Number(formData.taxRate || 0) / 100;
@@ -115,11 +117,34 @@ export default function CreateExpensePage() {
     }
   };
 
+  const handleOcrExtracted = (data: BillData) => {
+    const validCategories = new Set(["TRAVEL", "UTILITIES", "MEALS", "SUPPLIES", "OTHER"]);
+    const mappedCategory = data.category && validCategories.has(data.category.toUpperCase())
+      ? data.category.toUpperCase()
+      : formData.category;
+    const itemSummary = Array.isArray(data.items)
+      ? data.items.map((it) => it.itemName).filter(Boolean).join(", ")
+      : "";
+    setFormData((current: any) => ({
+      ...current,
+      expenseReference: data.vatBillNo || current.expenseReference,
+      category: mappedCategory,
+      amount: data.totalAmount ? Number(data.totalAmount) : current.amount,
+      taxRate: data.taxRate !== undefined ? Number(data.taxRate) : current.taxRate,
+      taxIncluded: typeof data.taxIncluded === "boolean" ? data.taxIncluded : current.taxIncluded,
+      description:
+        data.narration ||
+        (data.clientName && itemSummary ? `${data.clientName}: ${itemSummary}` : data.clientName || itemSummary || current.description),
+    }));
+  };
+
   return (
     <div className="p-4 sm:p-4 max-w-5xl mx-auto w-full">
-      <div className="mb-3 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-slate-50 p-5 shadow-sm">
-        <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900">Log an Expense</h1>
-        <p className="text-slate-500 mt-1">Record a business expense with proof upload and VAT calculation.</p>
+      <div className="mb-3 rounded-2xl via-white to-slate-50  flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900">Log an Expense</h1>
+        </div>
+        <ScanDocumentButton onDataExtracted={handleOcrExtracted} />
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-7">
@@ -127,7 +152,7 @@ export default function CreateExpensePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-700">Category</label>
-              <select name="category" required onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100">
+              <select name="category" value={formData.category || "OTHER"} required onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100">
                 <option value="OTHER">Other</option>
                 <option value="TRAVEL">Travel</option>
                 <option value="UTILITIES">Utilities</option>
@@ -137,7 +162,7 @@ export default function CreateExpensePage() {
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-700">Amount</label>
-              <input name="amount" type="number" required onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="0.00" />
+              <input name="amount" type="number" value={formData.amount ?? ""} required onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="0.00" />
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-700">VAT Rate (%)</label>
@@ -149,11 +174,11 @@ export default function CreateExpensePage() {
             </div>
             <div className="space-y-2 col-span-2">
               <label className="text-sm font-medium text-slate-700">Description</label>
-              <textarea name="description" rows={3} onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="What was this expense for?"></textarea>
+              <textarea name="description" rows={3} value={formData.description || ""} onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="What was this expense for?"></textarea>
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-700">Reference / Receipt Number</label>
-              <input name="expenseReference" onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="Optional" />
+              <input name="expenseReference" value={formData.expenseReference || ""} onChange={handleInputChange} className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100" placeholder="Optional" />
             </div>
             <div className="space-y-2 col-span-2">
               <label className="text-sm font-medium text-slate-700">Expense Proof</label>

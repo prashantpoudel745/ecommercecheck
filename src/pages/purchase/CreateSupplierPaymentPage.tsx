@@ -120,9 +120,8 @@ export default function CreateSupplierPaymentPage() {
 
   return (
     <div className="p-4 sm:p-4 max-w-5xl mx-auto w-full">
-      <div className="mb-3 rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-slate-50 p-5 shadow-sm">
+      <div className="mb-3 rounded-2xl ">
         <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900">Record Supplier Payment</h1>
-        <p className="text-slate-500 mt-1">Log payment details in a clearer, more structured entry form.</p>
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-7">

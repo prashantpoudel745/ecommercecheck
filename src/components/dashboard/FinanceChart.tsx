@@ -8,11 +8,12 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { CURRENCY_SYMBOL } from "@/utils/formatCurrency";
+import { getCurrencySymbol } from "@/utils/formatCurrency";
 import { FinanceChartProps } from "../../../types/accounting.types";
 
 
 export function FinanceChart({ data }: FinanceChartProps) {
+  const currencySymbol = getCurrencySymbol();
   return (
     <Card className="col-span-2 shadow-md rounded-2xl">
       <CardHeader className="pb-2">
@@ -45,7 +46,7 @@ export function FinanceChart({ data }: FinanceChartProps) {
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => `${CURRENCY_SYMBOL}${value}`}
+                tickFormatter={(value) => `${currencySymbol}${value}`}
               />
               <Tooltip
                 contentStyle={{
@@ -59,7 +60,7 @@ export function FinanceChart({ data }: FinanceChartProps) {
                   // Format the name to be more user-friendly
                   const formattedName =
                     name === "income" ? "Income" : "Expenses";
-                  return [`${CURRENCY_SYMBOL}${value.toFixed(2)}`, formattedName];
+                  return [`${currencySymbol}${value.toFixed(2)}`, formattedName];
                 }}
               />
               <Line

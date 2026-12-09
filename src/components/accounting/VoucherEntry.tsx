@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { getAccounts, createVoucher } from "../../services/accounting.service";
-import { CURRENCY_SYMBOL } from "@/utils/formatCurrency";
+import { getCurrencySymbol } from "@/utils/formatCurrency";
 import { CurrencyUtil } from "@/utils/currency.util";
 import { Plus, Trash2, Save, AlertCircle, CheckCircle2 } from "lucide-react";
+import ScanDocumentButton from "@/components/common/ScanDocumentButton";
+import { BillData } from "../../../types/ocr.types";
 import { toast } from "@/utils/notify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function VoucherEntry({ onVoucherAdded }: { onVoucherAdded?: () => void }) {
+  const currencySymbol = getCurrencySymbol();
   const [accounts, setAccounts] = useState<any[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [voucher, setVoucher] = useState({
@@ -80,8 +83,37 @@ export default function VoucherEntry({ onVoucherAdded }: { onVoucherAdded?: () =
     }
   };
 
+  const handleOcrExtracted = (data: BillData) => {
+    const total = Number(data.totalAmount || 0);
+    const itemDesc = Array.isArray(data.items)
+      ? data.items.map((it) => it.itemName).filter(Boolean).join(", ")
+      : "";
+    const narrationText =
+      data.narration ||
+      [data.clientName, data.vatBillNo ? `Bill #${data.vatBillNo}` : "", itemDesc]
+        .filter(Boolean)
+        .join(" - ");
+
+    setVoucher((current) => {
+      const nextEntries = [...current.entries];
+      if (total > 0 && nextEntries.length >= 2) {
+        nextEntries[0] = { ...nextEntries[0], type: "DEBIT", amount: total, description: itemDesc || nextEntries[0].description };
+        nextEntries[1] = { ...nextEntries[1], type: "CREDIT", amount: total, description: data.clientName || nextEntries[1].description };
+      }
+      return {
+        ...current,
+        date: data.date && /^\d{4}-\d{2}-\d{2}$/.test(data.date) ? data.date : current.date,
+        narration: narrationText || current.narration,
+        entries: nextEntries,
+      };
+    });
+  };
+
   return (
     <div className="p-4 space-y-3 bg-slate-50/30">
+      <div className="flex items-center justify-end">
+        <ScanDocumentButton onDataExtracted={handleOcrExtracted} />
+      </div>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="space-y-2">
@@ -127,7 +159,7 @@ export default function VoucherEntry({ onVoucherAdded }: { onVoucherAdded?: () =
                   <tr>
                     <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider text-[10px]">Dr/Cr</th>
                     <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider text-[10px]">Account Ledger</th>
-                    <th className="px-4 py-3 text-right font-bold text-slate-500 uppercase tracking-wider text-[10px]">Amount ({CURRENCY_SYMBOL})</th>
+                    <th className="px-4 py-3 text-right font-bold text-slate-500 uppercase tracking-wider text-[10px]">Amount ({currencySymbol})</th>
                     <th className="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider text-[10px]">Line Narration</th>
                     <th className="px-4 py-3 text-center font-bold text-slate-500 uppercase tracking-wider text-[10px]"></th>
                   </tr>
@@ -201,11 +233,11 @@ export default function VoucherEntry({ onVoucherAdded }: { onVoucherAdded?: () =
               <div className="flex gap-4 text-sm">
                 <div className="flex flex-col items-end">
                   <span className="text-[10px] uppercase font-bold text-slate-400">Total Debit</span>
-                  <span className="font-bold text-emerald-600">{CURRENCY_SYMBOL}{totals.dr.toFixed(2)}</span>
+                  <span className="font-bold text-emerald-600">{currencySymbol}{totals.dr.toFixed(2)}</span>
                 </div>
                 <div className="flex flex-col items-end">
                   <span className="text-[10px] uppercase font-bold text-slate-400">Total Credit</span>
-                  <span className="font-bold text-rose-600">{CURRENCY_SYMBOL}{totals.cr.toFixed(2)}</span>
+                  <span className="font-bold text-rose-600">{currencySymbol}{totals.cr.toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -215,7 +247,7 @@ export default function VoucherEntry({ onVoucherAdded }: { onVoucherAdded?: () =
         {difference > 0 && (
           <div className="flex items-center gap-2 text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-100 animate-in slide-in-from-left-2 duration-200">
             <AlertCircle className="w-4 h-4" />
-            <span className="text-sm font-medium">Voucher unbalanced by {CURRENCY_SYMBOL}{difference.toFixed(2)}</span>
+            <span className="text-sm font-medium">Voucher unbalanced by {currencySymbol}{difference.toFixed(2)}</span>
           </div>
         ) || totals.dr > 0 && (
           <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 p-3 rounded-xl border border-emerald-100 animate-in slide-in-from-left-2 duration-200">

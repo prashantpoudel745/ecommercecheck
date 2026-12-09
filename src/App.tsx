@@ -275,12 +275,20 @@ const App = () => {
                       }
                     />
                     <Route
+                      path="/payment-success"
+                      element={<PaymentSuccess />}
+                    />
+                    <Route
+                      path="/payment/success"
+                      element={<PaymentSuccess />}
+                    />
+                    <Route
                       path="/payment-failure"
-                      element={
-                        <PublicRoute>
-                          <PaymentFailure />
-                        </PublicRoute>
-                      }
+                      element={<PaymentFailure />}
+                    />
+                    <Route
+                      path="/payment/failure"
+                      element={<PaymentFailure />}
                     />
                     <Route
                       path="/signup"

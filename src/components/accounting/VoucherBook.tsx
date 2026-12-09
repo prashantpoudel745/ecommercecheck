@@ -30,7 +30,7 @@ import {
   CardDescription 
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CURRENCY_SYMBOL } from "@/utils/formatCurrency";
+import { getCurrencySymbol } from "@/utils/formatCurrency";
 import { 
   Dialog, 
   DialogContent, 
@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/dialog";
 
 export default function VoucherBook() {
+  const currencySymbol = getCurrencySymbol();
   const { 
     vouchers, 
     accounts, 
@@ -418,7 +419,7 @@ export default function VoucherBook() {
                       </td>
                       <td className="px-4 py-4 text-right">
                         <span className="font-bold text-lg text-gray-900">
-                           {CURRENCY_SYMBOL}{CurrencyUtil.format(voucher.totalAmount)}
+                           {currencySymbol}{CurrencyUtil.format(voucher.totalAmount)}
                         </span>
                       </td>
                       <td className="px-4 py-4 text-center">
@@ -504,15 +505,15 @@ export default function VoucherBook() {
               <div className="grid grid-cols-3 gap-4">
                 <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 text-center">
                   <p className="text-[10px] uppercase font-bold text-gray-400 mb-1">Total</p>
-                  <p className="font-bold text-lg text-gray-900">{CURRENCY_SYMBOL}{CurrencyUtil.format(selectedVoucher.totalAmount)}</p>
+                  <p className="font-bold text-lg text-gray-900">{currencySymbol}{CurrencyUtil.format(selectedVoucher.totalAmount)}</p>
                 </div>
                 <div className="p-3 bg-green-50 rounded-xl border border-green-100 text-center">
                   <p className="text-[10px] uppercase font-bold text-green-500 mb-1">Paid</p>
-                  <p className="font-bold text-lg text-green-700">{CURRENCY_SYMBOL}{CurrencyUtil.format(selectedVoucher.amountPaid)}</p>
+                  <p className="font-bold text-lg text-green-700">{currencySymbol}{CurrencyUtil.format(selectedVoucher.amountPaid)}</p>
                 </div>
                 <div className="p-3 bg-rose-50 rounded-xl border border-rose-100 text-center">
                   <p className="text-[10px] uppercase font-bold text-rose-500 mb-1">Due</p>
-                  <p className="font-bold text-lg text-rose-700">{CURRENCY_SYMBOL}{CurrencyUtil.format(selectedVoucher.amountDue)}</p>
+                  <p className="font-bold text-lg text-rose-700">{currencySymbol}{CurrencyUtil.format(selectedVoucher.amountDue)}</p>
                 </div>
               </div>
 
@@ -537,10 +538,10 @@ export default function VoucherBook() {
                             <p className="text-[10px] text-gray-500 italic mt-0.5">{entry.description}</p>
                           </td>
                           <td className="px-4 py-3 text-right font-mono">
-                            {entry.type === 'DEBIT' ? CurrencyUtil.format(entry.amount) : "-"}
+                            {entry.type === 'DEBIT' ? `${currencySymbol}${CurrencyUtil.format(entry.amount)}` : "-"}
                           </td>
                           <td className="px-4 py-3 text-right font-mono">
-                            {entry.type === 'CREDIT' ? CurrencyUtil.format(entry.amount) : "-"}
+                            {entry.type === 'CREDIT' ? `${currencySymbol}${CurrencyUtil.format(entry.amount)}` : "-"}
                           </td>
                         </tr>
                       ))}
@@ -599,11 +600,11 @@ export default function VoucherBook() {
                 <div className="flex justify-between items-center">
                   <div>
                     <span className="font-semibold text-slate-600">Total Voucher Amount:</span>{" "}
-                    <span className="font-bold">{CURRENCY_SYMBOL}{CurrencyUtil.format(paymentVoucher.totalAmount)}</span>
+                    <span className="font-bold">{currencySymbol}{CurrencyUtil.format(paymentVoucher.totalAmount)}</span>
                   </div>
                   <div className="text-right">
                     <span className="font-semibold text-slate-600">Outstanding Due:</span>{" "}
-                    <span className="font-black text-rose-600 text-base">{CURRENCY_SYMBOL}{CurrencyUtil.format(getDueAmount(paymentVoucher))}</span>
+                    <span className="font-black text-rose-600 text-base">{currencySymbol}{CurrencyUtil.format(getDueAmount(paymentVoucher))}</span>
                   </div>
                 </div>
               </div>
@@ -619,7 +620,7 @@ export default function VoucherBook() {
                       setPaymentData({...paymentData, amount: getDueAmount(paymentVoucher)});
                     }}
                   >
-                    Complete Settle ({CURRENCY_SYMBOL}{CurrencyUtil.format(getDueAmount(paymentVoucher))})
+                    Complete Settle ({currencySymbol}{CurrencyUtil.format(getDueAmount(paymentVoucher))})
                   </Button>
                   <Button 
                     type="button"
@@ -633,7 +634,7 @@ export default function VoucherBook() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="amount" className="font-semibold text-slate-700">Amount ({CURRENCY_SYMBOL})</Label>
+                    <Label htmlFor="amount" className="font-semibold text-slate-700">Amount ({currencySymbol})</Label>
                     <Input
                       id="amount"
                       type="number"

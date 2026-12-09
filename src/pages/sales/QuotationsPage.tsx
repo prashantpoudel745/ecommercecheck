@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchQuotations, sendQuotationEmail, convertQuotationToSalesOrder } from "@/services/sales.service";
+import { fetchQuotations, sendQuotationEmail, convertQuotationToSalesOrder, deleteQuotation } from "@/services/sales.service";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Plus, Mail, Loader2, ArrowRight } from "lucide-react";
+import { Plus, Mail, Loader2, ArrowRight, Trash2 } from "lucide-react";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { toast } from "@/utils/notify";
 import { EmailConfirmationDialog } from "@/components/common/EmailConfirmationDialog";
@@ -65,6 +65,32 @@ export default function QuotationsPage() {
       toast.error(error.response?.data?.message || "Failed to send email");
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteQuotation(id),
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<{ data: QuotationRow[] }>(["sales", "quotations"], (old) => {
+        if (!old?.data) return old;
+        return { ...old, data: old.data.filter((row) => row._id !== id) };
+      });
+      toast.success("Quotation deleted successfully!");
+    },
+    onError: (err: unknown) => {
+      const error = err as { response?: { data?: { message?: string } } };
+      toast.error(error.response?.data?.message || "Failed to delete quotation");
+    },
+  });
+
+  const handleDeleteQuotation = async (item: QuotationRow) => {
+    if (item.convertedInvoiceId) return;
+    if (!window.confirm(`Delete quotation ${item.quotationNumber}? This cannot be undone.`)) return;
+    setProcessingId(item._id);
+    try {
+      await deleteMutation.mutateAsync(item._id);
+    } finally {
+      setProcessingId(null);
+    }
+  };
 
   const handleSendEmail = async (id: string, email: string) => {
     if (!email) {
@@ -179,6 +205,16 @@ export default function QuotationsPage() {
                         title={item.convertedSalesOrderId ? "Cannot resend after converting to Sales Order" : "Send PDF via Email"}
                       >
                         {processingId === item._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteQuotation(item)}
+                        disabled={processingId === item._id || !!item.convertedInvoiceId}
+                        className="text-rose-600 hover:text-rose-800 hover:bg-rose-50 disabled:opacity-40"
+                        title={item.convertedInvoiceId ? "Cannot delete: already converted to invoice" : "Delete Quotation"}
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </td>
                   </tr>

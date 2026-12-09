@@ -6,6 +6,8 @@ import { toast } from "@/utils/notify";
 import { createQuotation } from "@/services/sales.service";
 import { fetchInventoryItem } from "@/hooks/fetchInventoryItems";
 import { Plus, Trash2 } from "lucide-react";
+import ScanDocumentButton from "@/components/common/ScanDocumentButton";
+import { BillData } from "../../../types/ocr.types";
 import { CURRENCY_SYMBOL, formatCurrency } from "@/utils/formatCurrency";
 import { formatCurrencyValue } from "@/functions/formatcurrencyvalue";
 
@@ -47,7 +49,7 @@ export default function CreateQuotationPage() {
   
   const [items, setItems] = useState([{ itemName: "", quantity: 1, price: 0, amount: 0 }]);
   const [taxRate] = useState(FIXED_VAT_RATE);
-  const [taxIncluded, setTaxIncluded] = useState(false);
+  const [taxIncluded, setTaxIncluded] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState("due");
   const [amountPaid, setAmountPaid] = useState(0);
   
@@ -195,14 +197,34 @@ export default function CreateQuotationPage() {
     }
   };
 
+  const handleOcrExtracted = (data: BillData) => {
+    if (data.clientName) setCustomerName(data.clientName);
+    if (data.email) setCustomerEmail(data.email);
+    if (data.phone) setCustomerPhone(data.phone);
+    if (typeof data.taxIncluded === "boolean") setTaxIncluded(data.taxIncluded);
+    if (Array.isArray(data.items) && data.items.length > 0) {
+      setItems(
+        data.items.map((it) => {
+          const qty = Number(it.quantity || 1);
+          const price = Number(it.price || 0);
+          return {
+            itemName: it.itemName || "",
+            quantity: qty,
+            price,
+            amount: Number(it.amount || qty * price),
+          };
+        })
+      );
+    }
+  };
+
   return (
     <div className="p-4 sm:p-4 max-w-6xl mx-auto w-full">
-      <div className="mb-3 rounded-[32px] border border-slate-200 bg-gradient-to-r from-emerald-50 via-white to-slate-50 p-4 shadow-sm">
+      <div className="mb-3 rounded-[32px] bordershadow-sm flex flex-wrap items-center justify-between gap-3">
         <div className="max-w-3xl">
-          <span className="text-xs font-semibold uppercase tracking-[0.35em] text-emerald-600">Sales</span>
           <h1 className="mt-3 text-3xl font-semibold text-slate-900">Create New Quotation</h1>
-          <p className="mt-2 text-slate-600">Create a quotation with customer, item, and payment details before converting it into a sales order.</p>
         </div>
+        <ScanDocumentButton onDataExtracted={handleOcrExtracted} />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">

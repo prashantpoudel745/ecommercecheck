@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createDebitNote, fetchSuppliers } from "@/services/purchase.service";
 import { useEffect } from "react";
+import ScanDocumentButton from "@/components/common/ScanDocumentButton";
+import { BillData } from "../../../types/ocr.types";
 
 const REASONS = [
   { value: "GOODS_RETURNED",       label: "Goods Returned to Supplier" },
@@ -90,11 +92,31 @@ export default function CreateDebitNotePage() {
     }
   };
 
+  const handleOcrExtracted = (data: BillData) => {
+    setForm((prev) => ({
+      ...prev,
+      supplierName: data.clientName || prev.supplierName,
+      supplierPAN: data.vatNo || prev.supplierPAN,
+      purchaseBillRef: data.vatBillNo || prev.purchaseBillRef,
+      remarks: data.narration || prev.remarks,
+    }));
+    if (Array.isArray(data.items) && data.items.length > 0) {
+      setItems(
+        data.items.map((it) => ({
+          itemName: it.itemName || "",
+          quantity: Number(it.quantity || 1),
+          price: Number(it.price || 0),
+          vatExempt: false,
+        }))
+      );
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-4">
+        <div className="flex flex-wrap items-center gap-4 mb-4">
           <button onClick={() => navigate(-1)}
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors">
             ←
@@ -103,9 +125,12 @@ export default function CreateDebitNotePage() {
             <h1 className="text-2xl font-bold text-white">Create Debit Note</h1>
             <p className="text-slate-400 text-sm">IRD Compliant — Supplier Purchase Adjustment</p>
           </div>
-          <span className="ml-auto bg-amber-500/20 text-amber-400 text-xs font-semibold px-3 py-1 rounded-full border border-amber-500/30">
-            IRD Required
-          </span>
+          <div className="ml-auto flex items-center gap-2">
+            <ScanDocumentButton onDataExtracted={handleOcrExtracted} />
+            <span className="bg-amber-500/20 text-amber-400 text-xs font-semibold px-3 py-1 rounded-full border border-amber-500/30">
+              IRD Required
+            </span>
+          </div>
         </div>
 
         {error   && <div className="mb-4 p-4 bg-red-500/20 border border-red-500/40 rounded-xl text-red-300 text-sm">{error}</div>}
