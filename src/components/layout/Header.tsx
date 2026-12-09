@@ -28,6 +28,7 @@ import RecentActivity from "@/components/dashboard/RecentActivity";
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import { BusinessAssistant } from "../assistant/BusinessAssistant";
 import { normalizeCurrencySymbol } from "@/utils/formatCurrency";
+import { trackEvent } from "@/lib/posthog";
 const API_URL = import.meta.env.VITE_API_URL||"";
 
 const sectionLabels: Record<string, string> = {
@@ -77,17 +78,20 @@ export function Header({ onMenuClick }: HeaderProps) {
 
   const changeLanguage = (langCode: string) => {
     i18n.changeLanguage(langCode);
+    trackEvent("language_changed", { language: langCode });
   };
 
   const changeCurrency = async (symbol: string) => {
     try {
+      const normalized = normalizeCurrencySymbol(symbol);
       const response = await fetch(`${API_URL}/api/changecurrency`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ currencySymbol: normalizeCurrencySymbol(symbol) }),
+        body: JSON.stringify({ currencySymbol: normalized }),
       });
       if (response.ok) {
+        trackEvent("currency_changed", { currencySymbol: normalized });
         toast.success("Currency updated");
         await refreshUser();
         // optionally window.location.reload() if UI doesn't react fully:

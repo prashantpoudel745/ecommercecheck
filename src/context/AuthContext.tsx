@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from "react";
 import { clearAuthToken, setAuthToken } from "@/utils/authToken";
+import { identifyPostHogUser, resetPostHogUser, trackEvent } from "@/lib/posthog";
 import {User,AuthContextType} from "../../types/employee.types"
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -54,6 +55,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (typeof window !== "undefined") {
       (window as Window & { __AUTH_USER__?: User | null }).__AUTH_USER__ = user;
     }
+    if (user) {
+      identifyPostHogUser(user);
+    }
   }, [user]);
 
   const login = useCallback((userData: User, token?: string) => {
@@ -61,6 +65,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setAuthToken(token); // No-op now, retains interface signature
     }
     setAuthUser(userData);
+    identifyPostHogUser(userData);
+    trackEvent("user_logged_in", { role: userData.role });
   }, [setAuthUser]);
 
   const logout = async () => {
@@ -75,6 +81,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       // Ignore network errors and clear the UI session locally.
     } finally {
+      resetPostHogUser();
       clearAuthToken(); // No-op now
       setAuthUser(null);
     }

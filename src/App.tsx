@@ -1,7 +1,8 @@
 import { Toaster as RadixToaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { trackPageView } from "./lib/posthog";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { LayoutWrapper } from "./functions/FunctionalComponent/layoutwrapper";
 import { ProtectedRoute } from "./functions/FunctionalComponent/ProtectedRoute";
@@ -83,6 +84,14 @@ const AdminSignupPage = lazy(() => import("./pages/Superadmincreate"));
 const AdminStatusManager = lazy(() => import("./pages/superAdminaccess"));
 const Prediction = lazy(() => import("./pages/Prediction"));
 const Sales = lazy(() => import("./pages/Sales"));
+const PostHogPageTracker = () => {
+  const location = useLocation();
+  useEffect(() => {
+    trackPageView(location.pathname, location.search);
+  }, [location.pathname, location.search]);
+  return null;
+};
+
 const queryClient = new QueryClient();
 
 const App = () => {
@@ -168,6 +177,7 @@ const App = () => {
             {/* Radix-based Toaster (top-center) */}
             <RadixToaster />
           <BrowserRouter>
+            <PostHogPageTracker />
             <Suspense fallback={<div className="flex h-screen w-screen items-center justify-center">Loading...</div>}>
             <Routes>
             <Route
