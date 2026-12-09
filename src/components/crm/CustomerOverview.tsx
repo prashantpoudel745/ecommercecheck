@@ -309,7 +309,7 @@ const CustomerOverview = () => {
       }
     } catch (err) {
       alert("Failed to update client. Please try again.");
-    } fontinally: {
+    } finally {
       setSaving(false);
     }
   };

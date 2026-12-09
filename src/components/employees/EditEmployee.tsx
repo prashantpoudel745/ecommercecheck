@@ -66,7 +66,7 @@ const EditEmployeeForm: React.FC<EditEmployeeProps> = ({ onSuccess }) => {
     } catch (err: any) {
       setMessage(err.message || "Failed to load employee.");
       setIsError(true);
-    } fontinally: {
+    } finally {
       setFetching(false);
     }
   };
