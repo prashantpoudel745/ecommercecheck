@@ -722,6 +722,14 @@ export default function CustomersPage() {
                           </Link>
                           <Link
                             to="/sales/client-payment/new"
+                            state={{
+                              customerId: cust._id,
+                              customerName: cust.companyName || cust.name,
+                              customerEmail: cust.email || "",
+                              customerPhone: cust.phone || "",
+                              vatNo: cust.vatNo || "",
+                              outstandingAmount: due,
+                            }}
                             className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
                             title="Record Customer Payment"
                           >
@@ -941,6 +949,17 @@ export default function CustomersPage() {
                 )}
                 <Link
                   to="/sales/client-payment/new"
+                  state={{
+                    customerId: selectedCustomer._id,
+                    customerName: selectedCustomer.companyName || selectedCustomer.name,
+                    customerEmail: selectedCustomer.email || "",
+                    customerPhone: selectedCustomer.phone || "",
+                    vatNo: selectedCustomer.vatNo || "",
+                    outstandingAmount:
+                      selectedCustomer.dueAmount ??
+                      selectedCustomer.outstandingBalance ??
+                      0,
+                  }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-2xs transition-colors"
                 >
                   <CreditCard size={13} />

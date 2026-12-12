@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/utils/notify";
 import { convertInvoiceToPayment, createCustomerPayment, fetchInvoiceById } from "@/services/sales.service";
 import { getAccountGroups, getAccounts } from "@/services/accounting.service";
-import { formatCurrency } from "@/utils/formatCurrency";
+import { formatCurrency, getCurrencyCode } from "@/utils/formatCurrency";
 import type { Account, AccountGroup } from "../../../types/accounting.types";
 import { Building2, DollarSign, Wallet, CheckCircle2 } from "lucide-react";
 
@@ -32,13 +32,21 @@ export default function CreateClientPaymentPage() {
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
   const [accounts, setAccounts] = useState<Account[]>([]);
 
-  const [paymentType, setPaymentType] = useState<"COMPLETE" | "PARTIAL">("COMPLETE");
+  const navState = (location.state as any) || {};
+  const initialOutstanding = parseMoney(navState.outstandingAmount ?? 0);
+  const currencyCode = getCurrencyCode();
+
+  const [paymentType, setPaymentType] = useState<"COMPLETE" | "PARTIAL">(
+    initialOutstanding > 0 ? "COMPLETE" : "PARTIAL"
+  );
   const [formData, setFormData] = useState<any>({
     paymentMethod: "BANK_TRANSFER",
-    amount: "0.00",
+    amount: initialOutstanding > 0 ? initialOutstanding.toFixed(2) : "0.00",
     paymentAccountId: "",
-    customerName: "",
-    customerPhone: "",
+    customerName: navState.customerName || "",
+    customerEmail: navState.customerEmail || "",
+    customerPhone: navState.customerPhone || "",
+    vatNo: navState.vatNo || "",
     paymentReference: "",
     notes: "",
   });
@@ -104,6 +112,22 @@ export default function CreateClientPaymentPage() {
     }
   }, [filteredLedgers, formData.paymentAccountId]);
 
+  // Sync state when navigating from CustomersPage with new location.state
+  useEffect(() => {
+    if (invoiceId || invoice) return;
+    const state = (location.state as any) || {};
+    const nextOutstanding = parseMoney(state.outstandingAmount ?? 0);
+    setPaymentType(nextOutstanding > 0 ? "COMPLETE" : "PARTIAL");
+    setFormData((prev: any) => ({
+      ...prev,
+      customerName: state.customerName || "",
+      customerEmail: state.customerEmail || "",
+      customerPhone: state.customerPhone || "",
+      vatNo: state.vatNo || "",
+      amount: nextOutstanding > 0 ? nextOutstanding.toFixed(2) : "0.00",
+    }));
+  }, [location.state, invoiceId, invoice]);
+
   // Sync state when invoice loads
   useEffect(() => {
     if (invoice) {
@@ -111,7 +135,9 @@ export default function CreateClientPaymentPage() {
       setFormData((prev: any) => ({
         ...prev,
         customerName: invoice.customerName || prev.customerName || "",
+        customerEmail: invoice.customerEmail || prev.customerEmail || "",
         customerPhone: invoice.customerPhone || invoice.phone || prev.customerPhone || "",
+        vatNo: invoice.buyerPAN || invoice.vatNo || prev.vatNo || "",
         amount: due > 0 ? due.toFixed(2) : prev.amount || "0.00",
       }));
       setPaymentType(due > 0 ? "COMPLETE" : "PARTIAL");
@@ -181,7 +207,10 @@ export default function CreateClientPaymentPage() {
       return;
     }
 
-    const payAmount = paymentType === "COMPLETE" && dueAmount > 0 ? dueAmount : Number(formData.amount || 0);
+    const payAmount =
+      paymentType === "COMPLETE" && dueAmount > 0
+        ? dueAmount
+        : parseMoney(formData.amount);
     if (!payAmount || payAmount <= 0) {
       toast.error("Please enter a valid payment amount greater than zero.");
       return;
@@ -334,7 +363,7 @@ export default function CreateClientPaymentPage() {
             {/* 2. Amount */}
             <div className="space-y-2">
               <label htmlFor="amount" className="text-sm font-semibold text-slate-700">
-                Payment Amount (NPR) <span className="text-rose-500">*</span>
+                Payment Amount ({currencyCode}) <span className="text-rose-500">*</span>
               </label>
               <input
                 id="amount"
@@ -412,29 +441,74 @@ export default function CreateClientPaymentPage() {
                   const bal = parseMoney(acc.currentBalance);
                   return (
                     <option key={acc._id} value={acc._id}>
-                      {acc.name} ({acc.code || "No Code"}) {bal !== 0 ? `· Bal: NPR ${bal.toFixed(2)}` : ""}
+                      {acc.name} ({acc.code || "No Code"}) {bal !== 0 ? `· Bal: ${currencyCode} ${bal.toFixed(2)}` : ""}
                     </option>
                   );
                 })}
               </select>
             </div>
 
-            {/* 6. Customer / Party Name (if no pre-selected invoice) */}
+            {/* 6. Customer / Party Details */}
             {!invoice && (
-              <div className="space-y-2">
-                <label htmlFor="customerName" className="text-sm font-semibold text-slate-700">
-                  Customer / Party Name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  id="customerName"
-                  name="customerName"
-                  required
-                  value={formData.customerName || ""}
-                  onChange={handleInputChange}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100"
-                  placeholder="e.g. Acme Corp or Customer Name"
-                />
-              </div>
+              <>
+                <div className="space-y-2">
+                  <label htmlFor="customerName" className="text-sm font-semibold text-slate-700">
+                    Customer / Party Name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    id="customerName"
+                    name="customerName"
+                    required
+                    value={formData.customerName || ""}
+                    onChange={handleInputChange}
+                    className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100"
+                    placeholder="e.g. Acme Corp or Customer Name"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="customerEmail" className="text-sm font-semibold text-slate-700">
+                    Customer Email
+                  </label>
+                  <input
+                    id="customerEmail"
+                    name="customerEmail"
+                    type="email"
+                    value={formData.customerEmail || ""}
+                    onChange={handleInputChange}
+                    className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100"
+                    placeholder="client@example.com"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="customerPhone" className="text-sm font-semibold text-slate-700">
+                    Customer Phone
+                  </label>
+                  <input
+                    id="customerPhone"
+                    name="customerPhone"
+                    value={formData.customerPhone || ""}
+                    onChange={handleInputChange}
+                    className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100"
+                    placeholder="Phone number"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="vatNo" className="text-sm font-semibold text-slate-700">
+                    PAN / VAT No.
+                  </label>
+                  <input
+                    id="vatNo"
+                    name="vatNo"
+                    value={formData.vatNo || ""}
+                    onChange={handleInputChange}
+                    className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-100"
+                    placeholder="Optional PAN / VAT number"
+                  />
+                </div>
+              </>
             )}
 
             {/* 7. Payment Reference */}

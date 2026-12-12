@@ -66,11 +66,30 @@ export default function CreateInvoicePage() {
       vatExempt: false,
     })) || [{ itemName: "", quantity: 1, price: 0, amount: 0, vatExempt: false }]
   );
-  const [customerName, setCustomerName] = useState(sourceSalesOrder?.customerName || "");
-  const [customerEmail, setCustomerEmail] = useState(sourceSalesOrder?.customerEmail || "");
-  const [customerPhone, setCustomerPhone] = useState(sourceSalesOrder?.customerPhone || "");
-  const [vatNo, setVatNo] = useState(sourceSalesOrder?.vatNo || "");
+  const [customerName, setCustomerName] = useState(
+    sourceSalesOrder?.customerName || location.state?.customerName || ""
+  );
+  const [customerEmail, setCustomerEmail] = useState(
+    sourceSalesOrder?.customerEmail || location.state?.customerEmail || ""
+  );
+  const [customerPhone, setCustomerPhone] = useState(
+    sourceSalesOrder?.customerPhone || location.state?.customerPhone || ""
+  );
+  const [vatNo, setVatNo] = useState(
+    sourceSalesOrder?.vatNo || location.state?.vatNo || ""
+  );
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
+
+  useEffect(() => {
+    const s = location.state as any;
+    const src = s?.sourceSalesOrder;
+    if (src || s?.customerName || s?.customerEmail || s?.customerPhone || s?.vatNo) {
+      setCustomerName(src?.customerName || s?.customerName || "");
+      setCustomerEmail(src?.customerEmail || s?.customerEmail || "");
+      setCustomerPhone(src?.customerPhone || s?.customerPhone || "");
+      setVatNo(src?.vatNo || s?.vatNo || "");
+    }
+  }, [location.state]);
 
   const isPanValid = /^\d{9}$/.test(vatNo.trim());
 
